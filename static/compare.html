@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Comparative Study — Stack Overflow Intelligence</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3250;
+      --accent: #f48024;
+      --accent2: #f69c55;
+      --green: #34d399;
+      --yellow: #fbbf24;
+      --red: #f87171;
+      --blue: #60a5fa;
+      --purple: #a78bfa;
+      --cyan: #22d3ee;
+      --text: #e2e8f0;
+      --muted: #8892b0;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-decoration: none;
+    }
+
+    .nav {
+      margin-left: auto;
+      display: flex;
+      gap: 12px;
+    }
+
+    .nav a {
+      color: var(--muted);
+      font-size: 13px;
+      text-decoration: none;
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      transition: all .2s;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    .page-title {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .page-sub {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 40px;
+    }
+
+    .section {
+      margin-bottom: 56px;
+    }
+
+    .section-head {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .chart-grid.three {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .chart-card h3 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .chart-card p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 240px;
+    }
+
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: auto;
+    }
+
+    .comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .comp-table th {
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .7px;
+      text-transform: uppercase;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .comp-table th:nth-child(1) {
+      color: var(--muted);
+    }
+
+    .comp-table th:nth-child(2) {
+      color: var(--red);
+    }
+
+    .comp-table th:nth-child(3) {
+      color: var(--green);
+    }
+
+    .comp-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(46, 50, 80, .5);
+      vertical-align: top;
+      line-height: 1.5;
+    }
+
+    .comp-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .comp-table tr:hover td {
+      background: rgba(255, 255, 255, .02);
+    }
+
+    .comp-table td:first-child {
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .bad {
+      color: var(--red);
+    }
+
+    .good {
+      color: var(--green);
+    }
+
+    .query-tab {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      margin: 0 4px 8px 0;
+      transition: all .2s;
+    }
+
+    .query-tab.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(244, 128, 36, .08);
+    }
+
+    .tabs {
+      margin-bottom: 20px;
+    }
+
+    .score-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .score-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .score-label {
+      width: 160px;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .score-weight {
+      width: 42px;
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 700;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .score-bar-bg {
+      flex: 1;
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+    }
+
+    .score-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+
+    .score-desc {
+      width: 220px;
+      font-size: 11px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .arch {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .arch-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      text-align: center;
+      min-width: 110px;
+    }
+
+    .arch-box .icon {
+      font-size: 24px;
+      margin-bottom: 6px;
+    }
+
+    .arch-box .label {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .arch-box .sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .arch-box.hl {
+      border-color: var(--accent);
+      background: rgba(244, 128, 36, .08);
+    }
+
+    .arch-arrow {
+      font-size: 20px;
+      color: var(--accent);
+      padding: 0 10px;
+      flex-shrink: 0;
+    }
+
+    .insight-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .i-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      text-align: center;
+    }
+
+    .i-card .i-icon {
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+
+    .i-card .i-name {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .i-card .i-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .i-card.accepted {
+      border-top: 3px solid var(--green);
+    }
+
+    .i-card.consensus {
+      border-top: 3px solid var(--cyan);
+    }
+
+    .i-card.expert {
+      border-top: 3px solid var(--purple);
+    }
+
+    .i-card.diverse {
+      border-top: 3px solid var(--yellow);
+    }
+
+    .callout {
+      background: rgba(244, 128, 36, .08);
+      border: 1px solid rgba(244, 128, 36, .25);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      margin-bottom: 24px;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .callout strong {
+      color: var(--accent);
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+    }
+
+    .stat-card .stat-val {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .stat-card .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stat-card .stat-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    @media(max-width:700px) {
+
+      .chart-grid,
+      .chart-grid.three,
+      .insight-cards,
+      .stat-row {
+        grid-template-columns: 1fr;
+      }
+
+      .arch {
+        flex-direction: column;
+      }
+
+      .arch-arrow {
+        transform: rotate(90deg);
+      }
+
+      .score-desc {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <a class="logo" href="/">⚡ Stack Overflow Intelligence</a>
+    <div class="nav">
+      <a href="/">Search</a>
+      <a href="/compare" class="active">Comparative Study</a>
+      <a href="/ai-dashboard" style="color:var(--accent); font-weight:600; border-color:var(--accent);">✨ AI Dashboard</a>
+    </div>
+  </header>
+
+  <div class="page">
+    <div class="page-title">Comparative Study — Real Benchmark Results</div>
+    <div class="page-sub">Same queries, both systems, real data from the Stack Exchange API. No simulated numbers.</div>
+
+    <!-- Loading state -->
+    <div id="loadingState" style="text-align:center;padding:60px;color:var(--muted);">Loading benchmark data…</div>
+    <div id="mainContent" style="display:none;">
+
+      <!-- ── 0. Summary stats ── -->
+      <div class="section" id="summarySection">
+        <div class="section-head">0. Headline Numbers (Averaged Across 5 Queries)</div>
+        <div class="stat-row" id="statRow"></div>
+      </div>
+
+      <!-- ── 1. Per-query comparison ── -->
+      <div class="section">
+        <div class="section-head">1. Per-Query Comparison — Real Results</div>
+        <div class="callout">Every number below came from a live API call run against both systems on the same query at
+          the same time.</div>
+        <div class="tabs" id="queryTabs"></div>
+        <div id="queryTable"></div>
+      </div>
+
+      <!-- ── 2. Charts from real data ── -->
+      <div class="section">
+        <div class="section-head">2. Side-by-Side Charts — Real Data</div>
+        <div class="chart-grid">
+          <div class="chart-card">
+            <h3>Answers Analyzed per Query</h3>
+            <p>This system aggregates answers from multiple questions. The existing system returns 1.</p>
+            <div class="chart-wrap"><canvas id="coverageChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3>Author Reputation of Top Result</h3>
+            <p>This system surfaces the highest-credibility contributor, not just the first search result.</p>
+            <div class="chart-wrap"><canvas id="repChart"></canvas></div>
+          </div>
+        </div>
+        <div class="chart-grid" style="margin-top:24px;">
+          <div class="chart-card">
+            <h3>Confidence Score Provided</h3>
+            <p>The existing system never provides a confidence indicator. This system does for every query.</p>
+            <div class="chart-wrap"><canvas id="confChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3>Consensus Detected</h3>
+            <p>Whether the system identified multiple contributors agreeing on the same answer.</p>
+            <div class="chart-wrap"><canvas id="consensusChart"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 3. Feature comparison table ── -->
+      <div class="section">
+        <div class="section-head">3. Feature Comparison Table</div>
+        <div class="table-wrap">
+          <table class="comp-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>❌ Existing (SO Direct)</th>
+                <th>✅ This System</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Output format</td>
+                <td class="bad">Raw answer thread</td>
+                <td class="good">Synthesized answer + structured insights</td>
+              </tr>
+              <tr>
+                <td>Sources aggregated</td>
+                <td class="bad">1 question, 1 answer</td>
+                <td class="good">Up to 8 questions × 6 answers = 48 answers</td>
+              </tr>
+              <tr>
+                <td>Contributor evaluation</td>
+                <td class="bad">Not performed — all answers treated equally</td>
+                <td class="good">6-signal credibility score per contributor</td>
+              </tr>
+              <tr>
+                <td>Confidence indicator</td>
+                <td class="bad">Not provided</td>
+                <td class="good">Per-insight % + overall confidence label</td>
+              </tr>
+              <tr>
+                <td>Consensus detection</td>
+                <td class="bad">Not provided</td>
+                <td class="good">TF-IDF clustering across all answers</td>
+              </tr>
+              <tr>
+                <td>Expert identification</td>
+                <td class="bad">Sorted by votes only</td>
+                <td class="good">Multi-signal scoring finds highest-credibility authors</td>
+              </tr>
+              <tr>
+                <td>Diverse perspectives</td>
+                <td class="bad">User reads multiple threads manually</td>
+                <td class="good">Distinct viewpoints surfaced automatically</td>
+              </tr>
+              <tr>
+                <td>Source attribution</td>
+                <td class="bad">Link to page only</td>
+                <td class="good">Author, tier, credibility %, reputation, badges</td>
+              </tr>
+              <tr>
+                <td>API cost</td>
+                <td class="good">Free</td>
+                <td class="good">Free — same Stack Exchange API</td>
+              </tr>
+              <tr>
+                <td>LLM dependency</td>
+                <td class="good">None</td>
+                <td class="good">None — TF-IDF + weighted scoring</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── 4. Credibility model ── -->
+      <div class="section">
+        <div class="section-head">4. Credibility Scoring Model</div>
+        <div class="chart-grid">
+          <div class="chart-card">
+            <h3>Signal Weights (Radar)</h3>
+            <p>How much each signal contributes to the final 0–100% credibility score.</p>
+            <div class="chart-wrap"><canvas id="radarChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3>Log-Normalization Effect</h3>
+            <p>Without log scaling, a 1M-rep user scores 100× a 10k-rep user — unfair. Log scaling gives diminishing
+              returns.</p>
+            <div class="chart-wrap"><canvas id="logChart"></canvas></div>
+          </div>
+        </div>
+        <div
+          style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-top:24px;">
+          <h3 style="font-size:14px;font-weight:600;margin-bottom:20px;">Formula: Credibility = weighted sum of 6
+            log-normalized signals</h3>
+          <div class="score-bars">
+            <div class="score-row">
+              <div class="score-label">Answer Votes</div>
+              <div class="score-weight">35%</div>
+              <div class="score-bar-bg">
+                <div class="score-bar-fill" style="width:100%"></div>
+              </div>
+              <div class="score-desc">Direct peer validation of this answer</div>
+            </div>
+            <div class="score-row">
+              <div class="score-label">Reputation</div>
+              <div class="score-weight">25%</div>
+              <div class="score-bar-bg">
+                <div class="score-bar-fill" style="width:71%"></div>
+              </div>
+              <div class="score-desc">Lifetime community trust score</div>
+            </div>
+            <div class="score-row">
+              <div class="score-label">Accepted Answer</div>
+              <div class="score-weight">15%</div>
+              <div class="score-bar-bg">
+                <div class="score-bar-fill" style="width:43%"></div>
+              </div>
+              <div class="score-desc">Asker confirmed this solved their problem</div>
+            </div>
+            <div class="score-row">
+              <div class="score-label">Gold Badges</div>
+              <div class="score-weight">10%</div>
+              <div class="score-bar-bg">
+                <div class="score-bar-fill" style="width:29%"></div>
+              </div>
+              <div class="score-desc">Deep domain expertise marker</div>
+            </div>
+            <div class="score-row">
+              <div class="score-label">Total Answers</div>
+              <div class="score-weight">10%</div>
+              <div class="score-bar-bg">
+                <div class="score-bar-fill" style="width:29%"></div>
+              </div>
+              <div class="score-desc">Experience breadth</div>
+            </div>
+            <div class="score-row">
+              <div class="score-label">Silver Badges</div>
+              <div class="score-weight">5%</div>
+              <div class="score-bar-bg">
+                <div class="score-bar-fill" style="width:14%"></div>
+              </div>
+              <div class="score-desc">Secondary expertise signal</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 5. Architecture ── -->
+      <div class="section">
+        <div class="section-head">5. System Architecture</div>
+        <div class="arch">
+          <div class="arch-box">
+            <div class="icon">🔍</div>
+            <div class="label">User Query</div>
+            <div class="sub">Natural language</div>
+          </div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box hl">
+            <div class="icon">📡</div>
+            <div class="label">SO API</div>
+            <div class="sub">8 questions × 6 answers</div>
+          </div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box hl">
+            <div class="icon">📊</div>
+            <div class="label">Profile Evaluator</div>
+            <div class="sub">6-signal credibility</div>
+          </div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box hl">
+            <div class="icon">🧠</div>
+            <div class="label">Intelligence Engine</div>
+            <div class="sub">TF-IDF clustering</div>
+          </div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box hl">
+            <div class="icon">✍️</div>
+            <div class="label">Synthesizer</div>
+            <div class="sub">Insights + confidence</div>
+          </div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box">
+            <div class="icon">🌐</div>
+            <div class="label">Web UI</div>
+            <div class="sub">FastAPI + HTML</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 6. Insight types ── -->
+      <div class="section">
+        <div class="section-head">6. Four Insight Types Generated</div>
+        <div class="insight-cards">
+          <div class="i-card accepted">
+            <div class="i-icon">✅</div>
+            <div class="i-name">Accepted</div>
+            <div class="i-desc">Question asker confirmed this solved their problem. Highest trust signal.</div>
+          </div>
+          <div class="i-card consensus">
+            <div class="i-icon">🤝</div>
+            <div class="i-name">Consensus</div>
+            <div class="i-desc">Multiple independent contributors said the same thing. Detected via TF-IDF cosine
+              similarity ≥ 0.40.</div>
+          </div>
+          <div class="i-card expert">
+            <div class="i-icon">🎓</div>
+            <div class="i-name">Expert</div>
+            <div class="i-desc">Answers from the highest credibility-scored contributors, deduplicated by author.</div>
+          </div>
+          <div class="i-card diverse">
+            <div class="i-icon">🔀</div>
+            <div class="i-name">Diverse</div>
+            <div class="i-desc">Semantically distinct alternative approaches — full solution landscape.</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end mainContent -->
+  </div>
+
+  <script>
+    const C = { accent: '#f48024', accent2: '#f69c55', green: '#34d399', yellow: '#fbbf24', red: '#f87171', blue: '#60a5fa', purple: '#a78bfa', cyan: '#22d3ee', muted: '#8892b0', border: '#2e3250' };
+    const gridOpts = { x: { ticks: { color: C.muted, font: { size: 11 } }, grid: { color: 'rgba(46,50,80,.5)' } }, y: { ticks: { color: C.muted, font: { size: 11 } }, grid: { color: 'rgba(46,50,80,.5)' } } };
+    function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+    let benchData = [];
+    let activeQuery = 0;
+
+    fetch('/api/benchmark').then(r => r.json()).then(data => {
+      benchData = data;
+      document.getElementById('loadingState').style.display = 'none';
+      document.getElementById('mainContent').style.display = 'block';
+      buildSummary(data);
+      buildQueryTabs(data);
+      buildQueryTable(data, 0);
+      buildCharts(data);
+    }).catch(e => {
+      document.getElementById('loadingState').innerHTML = '<span style="color:var(--red)">Benchmark data not found. Run <code>python benchmark.py</code> first.</span>';
+    });
+
+    function buildSummary(data) {
+      const existing = data.filter(r => r.system.includes('Existing'));
+      const thisS = data.filter(r => r.system.includes('This'));
+      const avgAnswers = v => (v.reduce((a, b) => a + b.answers_analyzed, 0) / v.length).toFixed(1);
+      const avgRep = v => Math.round(v.reduce((a, b) => a + b.author_reputation, 0) / v.length).toLocaleString();
+      const avgConf = v => Math.round(v.filter(r => r.confidence_value).reduce((a, b) => a + (b.confidence_value || 0), 0) / v.filter(r => r.confidence_value).length * 100);
+      const consensusPct = v => Math.round(v.filter(r => r.consensus_detected).length / v.length * 100);
+
+      document.getElementById('statRow').innerHTML = `
+    <div class="stat-card"><div class="stat-val" style="color:var(--accent)">${avgAnswers(thisS)}x</div><div class="stat-label">More answers analyzed</div><div class="stat-sub">vs 1 for existing system</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--green)">${avgConf(thisS)}%</div><div class="stat-label">Avg confidence score</div><div class="stat-sub">Not available in existing system</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--blue)">${consensusPct(thisS)}%</div><div class="stat-label">Queries with consensus</div><div class="stat-sub">0% for existing system</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--purple)">4</div><div class="stat-label">Insight types generated</div><div class="stat-sub">Accepted, Consensus, Expert, Diverse</div></div>
+  `;
+    }
+
+    function buildQueryTabs(data) {
+      const queries = [...new Set(data.map(r => r.query))];
+      const tabs = document.getElementById('queryTabs');
+      tabs.innerHTML = queries.map((q, i) => `<span class="query-tab ${i === 0 ? 'active' : ''}" onclick="selectQuery(${i})">${esc(q)}</span>`).join('');
+    }
+
+    function selectQuery(i) {
+      activeQuery = i;
+      document.querySelectorAll('.query-tab').forEach((t, j) => t.classList.toggle('active', i === j));
+      buildQueryTable(benchData, i);
+    }
+
+    function buildQueryTable(data, qi) {
+      const queries = [...new Set(data.map(r => r.query))];
+      const query = queries[qi];
+      const pair = data.filter(r => r.query === query);
+      const existing = pair.find(r => r.system.includes('Existing'));
+      const thisS = pair.find(r => r.system.includes('This'));
+      if (!existing || !thisS) { document.getElementById('queryTable').innerHTML = '<p style="color:var(--muted);padding:20px;">No data for this query.</p>'; return; }
+
+      const rows = [
+        ['Sources aggregated', existing.sources_aggregated, thisS.sources_aggregated, (e, t) => t > e],
+        ['Answers analyzed', existing.answers_analyzed, thisS.answers_analyzed, (e, t) => t > e],
+        ['Top answer votes', '▲' + existing.top_answer_votes.toLocaleString(), '▲' + thisS.top_answer_votes.toLocaleString(), (e, t) => thisS.top_answer_votes >= existing.top_answer_votes],
+        ['Accepted answer', existing.top_answer_accepted ? '✓ Yes' : '✗ No', thisS.top_answer_accepted ? '✓ Yes' : '✗ No', (e, t) => thisS.top_answer_accepted],
+        ['Author reputation', existing.author_reputation.toLocaleString(), thisS.author_reputation.toLocaleString(), (e, t) => thisS.author_reputation >= existing.author_reputation],
+        ['Author gold badges', existing.author_gold_badges, thisS.author_gold_badges, (e, t) => t >= e],
+        ['Confidence provided', existing.confidence_provided ? '✓ Yes' : '✗ No', thisS.confidence_provided ? '✓ Yes' : '✗ No', () => true],
+        ['Confidence value', 'N/A', Math.round((thisS.confidence_value || 0) * 100) + '%', () => true],
+        ['Credibility score', 'Not calculated', Math.round((thisS.credibility_score || 0) * 100) + '%', () => true],
+        ['Contributor tier', 'N/A', thisS.contributor_tier || 'N/A', () => true],
+        ['Consensus detected', existing.consensus_detected ? '✓ Yes' : '✗ No', thisS.consensus_detected ? '✓ Yes' : '✗ No', () => thisS.consensus_detected],
+        ['Insight types', 'None', (thisS.insight_types || []).join(', ') || 'None', () => true],
+        ['Response time', existing.response_time_s + 's', thisS.response_time_s + 's', (e, t) => false],
+      ];
+
+      const html = rows.map(([label, ev, tv, better]) => `
+    <tr>
+      <td>${esc(label)}</td>
+      <td class="${better(ev, tv) ? '' : 'bad'}">${esc(String(ev))}</td>
+      <td class="${better(ev, tv) ? 'good' : ''}">${esc(String(tv))}</td>
+    </tr>`).join('');
+
+      document.getElementById('queryTable').innerHTML = `
+    <div class="table-wrap"><table class="comp-table">
+      <thead><tr><th>Metric</th><th>❌ Existing (SO Direct)</th><th>✅ This System (CI Engine)</th></tr></thead>
+      <tbody>${html}</tbody>
+    </table></div>`;
+    }
+
+    function buildCharts(data) {
+      const queries = [...new Set(data.map(r => r.query))];
+      const shortQ = queries.map(q => q.length > 25 ? q.slice(0, 25) + '…' : q);
+      const existing = queries.map(q => data.find(r => r.query === q && r.system.includes('Existing')));
+      const thisS = queries.map(q => data.find(r => r.query === q && r.system.includes('This')));
+
+      // Coverage
+      new Chart(document.getElementById('coverageChart'), {
+        type: 'bar',
+        data: {
+          labels: shortQ, datasets: [
+            { label: 'Existing System', data: existing.map(r => r.answers_analyzed), backgroundColor: 'rgba(248,113,113,.7)', borderRadius: 4 },
+            { label: 'This System', data: thisS.map(r => r.answers_analyzed), backgroundColor: 'rgba(244,128,36,.8)', borderRadius: 4 },
+          ]
+        },
+        options: { plugins: { legend: { labels: { color: C.muted, font: { size: 11 } } } }, scales: gridOpts }
+      });
+
+      // Reputation
+      new Chart(document.getElementById('repChart'), {
+        type: 'bar',
+        data: {
+          labels: shortQ, datasets: [
+            { label: 'Existing System', data: existing.map(r => r.author_reputation), backgroundColor: 'rgba(248,113,113,.7)', borderRadius: 4 },
+            { label: 'This System', data: thisS.map(r => r.author_reputation), backgroundColor: 'rgba(52,211,153,.8)', borderRadius: 4 },
+          ]
+        },
+        options: { plugins: { legend: { labels: { color: C.muted, font: { size: 11 } } } }, scales: { ...gridOpts, y: { ...gridOpts.y, ticks: { ...gridOpts.y.ticks, callback: v => v >= 1000 ? (v / 1000).toFixed(0) + 'K' : v } } } }
+      });
+
+      // Confidence
+      new Chart(document.getElementById('confChart'), {
+        type: 'bar',
+        data: {
+          labels: shortQ, datasets: [
+            { label: 'Existing (always 0)', data: existing.map(() => 0), backgroundColor: 'rgba(248,113,113,.5)', borderRadius: 4 },
+            { label: 'This System', data: thisS.map(r => Math.round((r.confidence_value || 0) * 100)), backgroundColor: 'rgba(52,211,153,.8)', borderRadius: 4 },
+          ]
+        },
+        options: { plugins: { legend: { labels: { color: C.muted, font: { size: 11 } } } }, scales: { ...gridOpts, y: { ...gridOpts.y, min: 0, max: 100, ticks: { ...gridOpts.y.ticks, callback: v => v + '%' } } } }
+      });
+
+      // Consensus
+      new Chart(document.getElementById('consensusChart'), {
+        type: 'bar',
+        data: {
+          labels: shortQ, datasets: [
+            { label: 'Existing System', data: existing.map(r => r.consensus_detected ? 1 : 0), backgroundColor: 'rgba(248,113,113,.5)', borderRadius: 4 },
+            { label: 'This System', data: thisS.map(r => r.consensus_detected ? 1 : 0), backgroundColor: 'rgba(34,211,238,.8)', borderRadius: 4 },
+          ]
+        },
+        options: { plugins: { legend: { labels: { color: C.muted, font: { size: 11 } } } }, scales: { ...gridOpts, y: { ...gridOpts.y, min: 0, max: 1, ticks: { ...gridOpts.y.ticks, callback: v => v === 1 ? 'Yes' : v === 0 ? 'No' : '' } } } }
+      });
+
+      // Radar
+      new Chart(document.getElementById('radarChart'), {
+        type: 'radar',
+        data: {
+          labels: ['Answer Votes', 'Reputation', 'Accepted', 'Gold Badges', 'Total Answers', 'Silver Badges'],
+          datasets: [{ label: 'Weight %', data: [35, 25, 15, 10, 10, 5], borderColor: C.accent, backgroundColor: 'rgba(244,128,36,.15)', pointBackgroundColor: C.accent, pointRadius: 4 }]
+        },
+        options: { plugins: { legend: { labels: { color: C.muted, font: { size: 11 } } } }, scales: { r: { ticks: { color: C.muted, backdropColor: 'transparent', font: { size: 10 } }, grid: { color: C.border }, pointLabels: { color: C.muted, font: { size: 11 } }, suggestedMin: 0, suggestedMax: 40 } } }
+      });
+
+      // Log normalization
+      const reps = [0, 1000, 5000, 10000, 50000, 100000, 200000, 500000, 1000000];
+      const sat = 200000;
+      new Chart(document.getElementById('logChart'), {
+        type: 'line',
+        data: {
+          labels: reps.map(r => r >= 1000 ? (r / 1000) + 'K' : r), datasets: [
+            { label: 'Linear (unfair)', data: reps.map(r => +(Math.min(r / sat, 1) * 100).toFixed(1)), borderColor: C.red, backgroundColor: 'rgba(248,113,113,.1)', tension: .3, fill: true, pointRadius: 3 },
+            { label: 'Log-normalized (used)', data: reps.map(r => +(Math.log1p(r) / Math.log1p(sat) * 100).toFixed(1)), borderColor: C.green, backgroundColor: 'rgba(52,211,153,.1)', tension: .3, fill: true, pointRadius: 3 },
+          ]
+        },
+        options: { plugins: { legend: { labels: { color: C.muted, font: { size: 11 } } } }, scales: { ...gridOpts, y: { ...gridOpts.y, ticks: { ...gridOpts.y.ticks, callback: v => v + '%' } } } }
+      });
+    }
+  </script>
+</body>
+
+</html>

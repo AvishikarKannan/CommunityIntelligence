@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GitHub Community Intelligence — Developer Insights</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-card: #1c2128;
+      --surface-hover: #21262d;
+      --border: #30363d;
+      --accent: #238636;
+      --accent-glow: rgba(35, 134, 54, 0.25);
+      --accent2: #58a6ff;
+      --accent2-glow: rgba(88, 166, 255, 0.2);
+      --green: #3fb950;
+      --green-bg: rgba(63, 185, 80, 0.12);
+      --yellow: #d29922;
+      --yellow-bg: rgba(210, 153, 34, 0.12);
+      --red: #f85149;
+      --red-bg: rgba(248, 81, 73, 0.12);
+      --blue: #58a6ff;
+      --blue-bg: rgba(88, 166, 255, 0.12);
+      --purple: #bc8cff;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --shadow: 0 10px 30px -10px rgba(0,0,0,0.6);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* ── Header ── */
+    header {
+      background: rgba(22, 27, 34, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-icon {
+      width: 36px; height: 36px;
+      background: #24292f;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: grid; place-items: center;
+      font-size: 20px;
+    }
+
+    .logo {
+      font-size: 17px; font-weight: 700;
+      background: linear-gradient(135deg, #e6edf3, #8b949e);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    .sublogo { font-size: 11px; color: var(--accent); font-weight: 600; margin-top: 1px; }
+
+    .nav { display: flex; align-items: center; gap: 10px; }
+
+    .nav a {
+      color: var(--muted); font-size: 13px; font-weight: 500;
+      text-decoration: none; padding: 7px 14px;
+      border-radius: var(--radius-md); border: 1px solid var(--border);
+      transition: all 0.2s;
+    }
+
+    .nav a:hover { color: var(--text); border-color: var(--accent2); }
+    .nav a.active { color: white; background: rgba(88,166,255,0.15); border-color: var(--accent2); }
+
+    .token-btn {
+      background: var(--surface-card); border: 1px solid var(--border);
+      color: var(--text); font-size: 12px; padding: 7px 13px;
+      border-radius: var(--radius-md); cursor: pointer;
+      display: flex; align-items: center; gap: 6px; transition: border-color 0.2s;
+    }
+    .token-btn:hover { border-color: var(--accent2); }
+
+    /* ── Main ── */
+    main { max-width: 1240px; margin: 0 auto; padding: 40px 24px; }
+
+    /* ── Hero ── */
+    .hero { text-align: center; margin-bottom: 40px; }
+
+    .hero h1 {
+      font-size: 34px; font-weight: 800; letter-spacing: -0.6px;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #e6edf3 30%, var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    .hero p { color: var(--muted); font-size: 14px; max-width: 640px; margin: 0 auto 24px; }
+
+    .search-box {
+      background: var(--surface-card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 6px 8px 6px 20px;
+      display: flex; align-items: center; gap: 12px;
+      max-width: 780px; margin: 0 auto; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-box:focus-within { border-color: var(--accent2); box-shadow: 0 0 20px var(--accent2-glow); }
+
+    .search-box input {
+      background: transparent; border: none; outline: none;
+      color: var(--text); font-size: 15px; flex: 1; font-family: inherit;
+    }
+
+    .search-btn {
+      background: var(--accent); color: white; border: none;
+      font-weight: 600; font-size: 14px; padding: 11px 24px;
+      border-radius: var(--radius-md); cursor: pointer;
+      display: flex; align-items: center; gap: 8px; transition: opacity 0.2s;
+    }
+    .search-btn:hover { opacity: 0.9; }
+
+    .presets { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+
+    .preset-chip {
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--muted); font-size: 12px; padding: 5px 12px;
+      border-radius: 20px; cursor: pointer; transition: all 0.2s;
+    }
+    .preset-chip:hover { color: var(--accent2); border-color: var(--accent2); background: var(--blue-bg); }
+
+    /* ── Token drawer ── */
+    .token-drawer {
+      background: var(--surface-card); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 16px 20px;
+      max-width: 600px; margin: 16px auto 0; display: none;
+    }
+    .token-drawer.open { display: block; }
+    .token-drawer-title { font-size: 13px; font-weight: 600; color: var(--accent2); margin-bottom: 8px; }
+    .token-input-group { display: flex; gap: 10px; }
+    .token-input-group input {
+      flex: 1; background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); padding: 8px 12px; border-radius: 6px; font-size: 13px;
+    }
+
+    /* ── Loader ── */
+    .loader-container { display: none; text-align: center; padding: 60px 0; }
+    .spinner {
+      width: 46px; height: 46px; border: 4px solid var(--border);
+      border-top-color: var(--accent2); border-radius: 50%;
+      animation: spin 0.9s linear infinite; margin: 0 auto 18px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loader-status { font-size: 15px; color: var(--accent2); font-weight: 600; }
+    .loader-sub { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+    /* ── Error panel ── */
+    .error-panel {
+      display: none; background: var(--surface-card);
+      border: 1px solid var(--red); border-left: 4px solid var(--red);
+      border-radius: var(--radius-lg); padding: 24px 28px; margin-bottom: 24px;
+    }
+    .error-panel.visible { display: block; }
+    .error-panel-title { font-size: 17px; font-weight: 700; color: var(--red); margin-bottom: 10px; }
+    .error-panel-body {
+      font-size: 13px; color: var(--muted);
+      font-family: 'Fira Code', monospace; background: var(--bg);
+      padding: 12px 14px; border-radius: 8px; white-space: pre-wrap; margin-bottom: 14px;
+    }
+    .error-actions { display: flex; gap: 10px; }
+    .btn-retry {
+      background: var(--accent); color: white; border: none;
+      font-size: 13px; font-weight: 600; padding: 9px 18px;
+      border-radius: var(--radius-md); cursor: pointer;
+    }
+    .btn-dismiss {
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+      font-size: 13px; padding: 9px 18px; border-radius: var(--radius-md); cursor: pointer;
+    }
+
+    /* ── Dashboard ── */
+    .dashboard { display: none; gap: 24px; flex-direction: column; }
+    .dashboard.visible { display: flex; }
+
+    /* Executive banner */
+    .exec-banner {
+      background: linear-gradient(135deg, rgba(28,33,40,0.95), rgba(22,27,34,0.98));
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 26px 30px; position: relative; overflow: hidden; box-shadow: var(--shadow);
+    }
+    .exec-banner::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2), var(--purple));
+    }
+
+    .exec-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; flex-wrap: wrap; gap: 12px; }
+    .exec-title { font-size: 21px; font-weight: 700; }
+    .source-tag {
+      background: rgba(88,166,255,0.12); border: 1px solid rgba(88,166,255,0.3);
+      color: var(--accent2); font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 20px;
+    }
+    .exec-summary { font-size: 14px; color: var(--muted); margin-bottom: 22px; max-width: 900px; }
+
+    .metrics-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+    .metric-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px; }
+    .metric-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+    .metric-value { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+
+    /* Tab bar */
+    .tab-bar { display: flex; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 10px; overflow-x: auto; }
+    .tab-btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      font-size: 13px; font-weight: 600; padding: 9px 18px; border-radius: var(--radius-md);
+      cursor: pointer; white-space: nowrap; transition: all 0.2s;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--accent2); }
+    .tab-btn.active { background: var(--accent2); color: #0d1117; border-color: var(--accent2); }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Labels bar */
+    .labels-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .label-chip {
+      background: var(--blue-bg); border: 1px solid rgba(88,166,255,0.3);
+      color: var(--accent2); font-size: 11px; font-weight: 600;
+      padding: 3px 10px; border-radius: 12px;
+    }
+
+    /* Decision flowchart */
+    .flow-card {
+      background: var(--surface-card); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 18px; margin-bottom: 14px;
+      display: grid; grid-template-columns: 220px 1fr 1fr; gap: 18px; align-items: center;
+    }
+    @media (max-width: 800px) { .flow-card { grid-template-columns: 1fr; } }
+    .flow-condition { background: var(--blue-bg); border: 1px solid rgba(88,166,255,0.25); color: var(--accent2); padding: 10px 14px; border-radius: var(--radius-md); font-size: 13px; font-weight: 600; }
+    .flow-approach { font-family: 'Fira Code', monospace; font-size: 13px; color: var(--green); background: var(--green-bg); padding: 10px 14px; border-radius: var(--radius-md); border: 1px solid rgba(63,185,80,0.2); }
+    .flow-why { font-size: 13px; color: var(--muted); }
+
+    /* Solution matrix */
+    .matrix-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+    .matrix-card { background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 22px; display: flex; flex-direction: column; justify-content: space-between; }
+    .matrix-badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 10px; text-transform: uppercase; margin-bottom: 10px; }
+    .type-resolution { background: var(--green-bg); color: var(--green); border: 1px solid var(--green); }
+    .type-workaround { background: var(--yellow-bg); color: var(--yellow); border: 1px solid var(--yellow); }
+    .type-expert { background: var(--blue-bg); color: var(--accent2); border: 1px solid var(--accent2); }
+    .type-community { background: rgba(188,140,255,0.1); color: var(--purple); border: 1px solid var(--purple); }
+    .matrix-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .matrix-meta { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+    .matrix-list { list-style: none; font-size: 13px; margin-bottom: 14px; }
+    .matrix-list li { margin-bottom: 5px; padding-left: 16px; position: relative; }
+    .matrix-list.pros li::before { content: '✓'; color: var(--green); position: absolute; left: 0; }
+    .matrix-list.cons li::before { content: '✕'; color: var(--red); position: absolute; left: 0; }
+    .best-for { background: var(--surface); padding: 9px 13px; border-radius: 7px; font-size: 12px; color: var(--muted); border: 1px solid var(--border); }
+
+    /* Code blueprints */
+    .code-blueprint { background: #0d1117; border: 1px solid var(--border); border-radius: var(--radius-lg); margin-bottom: 22px; overflow: hidden; }
+    .code-header { background: var(--surface); padding: 13px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .code-title { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 9px; }
+    .badge-perf { background: var(--yellow-bg); color: var(--yellow); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; }
+    .code-body { padding: 18px; font-family: 'Fira Code', monospace; font-size: 13px; color: #e6edf3; white-space: pre-wrap; overflow-x: auto; line-height: 1.6; }
+    .code-exp { padding: 14px 18px; background: rgba(22,27,34,0.6); border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+
+    /* Pitfalls */
+    .pitfall-card { background: var(--surface-card); border: 1px solid var(--border); border-left: 4px solid var(--red); border-radius: var(--radius-md); padding: 18px; margin-bottom: 14px; }
+    .pitfall-title { font-size: 15px; font-weight: 700; color: var(--red); margin-bottom: 6px; }
+    .pitfall-desc { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+    .pitfall-alt { background: var(--surface); padding: 9px 13px; border-radius: 6px; font-size: 13px; color: var(--green); font-family: 'Fira Code', monospace; }
+
+    /* Failure analysis */
+    .failure-card { background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px; margin-bottom: 14px; }
+    .failure-card-title { font-size: 14px; font-weight: 700; margin-bottom: 7px; }
+    .failure-card-body { font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .failure-card-body code { background: var(--bg); padding: 2px 6px; border-radius: 4px; font-family: 'Fira Code', monospace; color: var(--accent2); }
+    .severity-critical { border-left: 4px solid var(--red); }
+    .severity-warning  { border-left: 4px solid var(--yellow); }
+    .severity-info     { border-left: 4px solid var(--accent2); }
+    .severity-ok       { border-left: 4px solid var(--green); }
+    /* ── Off-topic panel ── */
+    .offtopic-panel { display: none; background: var(--surface-card); border: 1px solid var(--border); border-left: 4px solid var(--accent2); border-radius: var(--radius-lg); padding: 32px 36px; text-align: center; margin-bottom: 24px; }
+    .offtopic-panel.visible { display: block; }
+    .offtopic-icon { font-size: 40px; margin-bottom: 14px; }
+    .offtopic-title { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+    .offtopic-desc { font-size: 14px; color: var(--muted); max-width: 560px; margin: 0 auto; line-height: 1.6; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🐙</div>
+      <div>
+        <div class="logo">GitHub Community Intelligence</div>
+        <div class="sublogo">Issue &amp; Discussion Analysis</div>
+      </div>
+    </div>
+    <div class="nav">
+      <a href="/">SO Search</a>
+      <a href="/ai-dashboard">SO Intelligence</a>
+      <a href="/github" class="active">GitHub Intelligence</a>
+      <a href="/combined">Combined View</a>
+      <button class="token-btn" onclick="toggleTokenDrawer()">🔑 GitHub Token</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1>GitHub Community Intelligence</h1>
+      <p>Analyze GitHub issues and community discussions to surface resolutions, credibility signals, and common patterns for any development topic.</p>
+
+      <div class="search-box">
+        <input type="text" id="queryInput" placeholder="Search GitHub issues (e.g. memory leak in Python asyncio)..." onkeydown="if(event.key==='Enter') executeSearch()" />
+        <button class="search-btn" onclick="executeSearch()">🔍 Analyze Issues</button>
+      </div>
+
+      <div class="presets">
+        <span class="preset-chip" onclick="setQuery('memory leak asyncio Python')">🐍 asyncio memory leak</span>
+        <span class="preset-chip" onclick="setQuery('React useEffect infinite loop')">⚛️ useEffect loop</span>
+        <span class="preset-chip" onclick="setQuery('Docker container exits immediately')">🐳 Docker exit</span>
+        <span class="preset-chip" onclick="setQuery('CORS error fetch API')">🌐 CORS fetch</span>
+        <span class="preset-chip" onclick="setQuery('TypeScript type inference fails')">🔷 TS type inference</span>
+      </div>
+
+      <div class="token-drawer" id="tokenDrawer">
+        <div class="token-drawer-title">GitHub Token (Optional — raises rate limit to 5,000 req/hr)</div>
+        <div class="token-input-group">
+          <input type="password" id="ghTokenInput" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" />
+          <button class="search-btn" style="padding:8px 14px;" onclick="saveToken()">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loader -->
+    <div class="loader-container" id="loader">
+      <div class="spinner"></div>
+      <div class="loader-status">Searching GitHub Issues...</div>
+      <div class="loader-sub">Evaluating contributor credibility &amp; synthesizing insights</div>
+    </div>
+
+    <!-- Off-topic panel -->
+    <div class="offtopic-panel" id="offtopicPanel">
+      <div class="offtopic-icon">🔍</div>
+      <div class="offtopic-title">Outside Developer Community Scope</div>
+      <div class="offtopic-desc" id="offtopicDesc"></div>
+    </div>
+
+    <!-- Error panel -->
+    <div class="error-panel" id="errorPanel">
+      <div class="error-panel-title">⚠️ Analysis Failed</div>
+      <div class="error-panel-body" id="errorMessage"></div>
+      <div class="error-actions">
+        <button class="btn-retry" onclick="retrySearch()">↩ Retry</button>
+        <button class="btn-dismiss" onclick="document.getElementById('errorPanel').classList.remove('visible')">Dismiss</button>
+      </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="dashboard" id="dashboard">
+
+      <!-- Executive banner -->
+      <div class="exec-banner">
+        <div class="exec-header">
+          <div class="exec-title" id="verdictHeadline">GitHub Intelligence Verdict</div>
+          <div class="source-tag" id="sourceBadge">GitHub Issues Engine</div>
+        </div>
+        <div class="exec-summary" id="verdictSummary">Analyzing GitHub issues...</div>
+        <div class="metrics-bar">
+          <div class="metric-card">
+            <div class="metric-label">Confidence</div>
+            <div class="metric-value" id="metricConf">—</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Consensus</div>
+            <div class="metric-value" style="font-size:14px;" id="metricConsensus">—</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Top Recommendation</div>
+            <div class="metric-value" style="font-size:13px; color:var(--accent2);" id="metricRec">—</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Issues Analyzed</div>
+            <div class="metric-value" id="metricIssues">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Labels bar -->
+      <div class="labels-bar" id="labelsBar"></div>
+
+      <!-- Tabs -->
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab('decisionPane', this)">🧠 Decision Flowchart</button>
+        <button class="tab-btn" onclick="switchTab('matrixPane', this)">📊 Solution Matrix</button>
+        <button class="tab-btn" onclick="switchTab('codePane', this)">💻 Code Blueprints</button>
+        <button class="tab-btn" onclick="switchTab('credPane', this)">🛡️ Credibility Radar</button>
+        <button class="tab-btn" onclick="switchTab('pitfallsPane', this)">⚠️ Pitfalls</button>
+        <button class="tab-btn" id="failureTabBtn" onclick="switchTab('failurePane', this)" style="display:none;">🔍 Failure Analysis</button>
+      </div>
+
+      <div class="tab-pane active" id="decisionPane"><div id="decisionGrid"></div></div>
+      <div class="tab-pane" id="matrixPane"><div class="matrix-grid" id="matrixGrid"></div></div>
+      <div class="tab-pane" id="codePane"><div id="codeGrid"></div></div>
+
+      <div class="tab-pane" id="credPane">
+        <div class="exec-banner" style="margin-bottom:0">
+          <h3 style="font-size:17px;margin-bottom:10px;" id="credTitle">GitHub Contributor Credibility</h3>
+          <p style="color:var(--muted);font-size:13px;margin-bottom:18px;" id="credDesc"></p>
+          <div class="metrics-bar">
+            <div class="metric-card"><div class="metric-label">Top Contributor</div><div class="metric-value" style="color:var(--accent2);" id="credTop">N/A</div></div>
+            <div class="metric-card"><div class="metric-label">Total Followers Represented</div><div class="metric-value" id="credFollowers">0</div></div>
+            <div class="metric-card"><div class="metric-label">Resolution Comments</div><div class="metric-value" id="credResolution">N/A</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="pitfallsPane"><div id="pitfallsGrid"></div></div>
+      <div class="tab-pane" id="failurePane"><div id="failureGrid"></div></div>
+
+    </div>
+  </main>
+
+  <script>
+    document.getElementById('ghTokenInput').value = localStorage.getItem('gh_token') || '';
+    let lastQuery = '';
+
+    function saveToken() {
+      const t = document.getElementById('ghTokenInput').value.trim();
+      localStorage.setItem('gh_token', t);
+      alert(t ? 'GitHub token saved!' : 'Token cleared.');
+      toggleTokenDrawer();
+    }
+    function toggleTokenDrawer() { document.getElementById('tokenDrawer').classList.toggle('open'); }
+    function setQuery(q) { document.getElementById('queryInput').value = q; executeSearch(); }
+    function switchTab(id, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(id).classList.add('active');
+    }
+    function showOffTopic(message) {
+      document.getElementById('offtopicDesc').textContent = message;
+      document.getElementById('offtopicPanel').classList.add('visible');
+      document.getElementById('dashboard').classList.remove('visible');
+    }
+
+    function retrySearch() {
+      document.getElementById('errorPanel').classList.remove('visible');
+      if (lastQuery) { document.getElementById('queryInput').value = lastQuery; executeSearch(); }
+    }
+
+    async function executeSearch() {
+      const query = document.getElementById('queryInput').value.trim();
+      if (!query) return;
+      lastQuery = query;
+
+      document.getElementById('loader').style.display = 'block';
+      document.getElementById('dashboard').classList.remove('visible');
+      document.getElementById('errorPanel').classList.remove('visible');
+      const offtopicPanel = document.getElementById('offtopicPanel');
+      if (offtopicPanel) offtopicPanel.classList.remove('visible');
+
+      const ghToken = localStorage.getItem('gh_token') || '';
+
+      try {
+        const resp = await fetch('/api/github/search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query, gh_token: ghToken }),
+        });
+        if (!resp.ok) {
+          let detail = resp.statusText;
+          try { detail = (await resp.json()).detail || detail; } catch(_) {}
+          throw new Error(`Server error ${resp.status}: ${detail}`);
+        }
+        const data = await resp.json();
+        if (!data || typeof data !== 'object') throw new Error('Empty or malformed response.');
+        if (data.off_topic) {
+          showOffTopic(data.executive_verdict?.verdict_summary || data.executive_verdict?.headline || 'This query is outside the scope of developer communities.');
+          return;
+        }
+        renderDashboard(data);
+      } catch(err) {
+        document.getElementById('errorMessage').textContent =
+          err.message + '\n\nPossible causes:\n' +
+          '  • GitHub API rate limit (add a token via 🔑 for 5,000 req/hr)\n' +
+          '  • No matching GitHub issues for this query\n' +
+          '  • Network or server error — check the api.py terminal';
+        document.getElementById('errorPanel').classList.add('visible');
+      } finally {
+        document.getElementById('loader').style.display = 'none';
+      }
+    }
+
+    function renderDashboard(data) {
+      document.getElementById('dashboard').classList.add('visible');
+
+      const ev = data.executive_verdict || {};
+      document.getElementById('verdictHeadline').textContent = ev.headline || 'GitHub Intelligence Verdict';
+      document.getElementById('verdictSummary').textContent = ev.verdict_summary || '';
+      document.getElementById('sourceBadge').textContent = data.source || 'GitHub Issues Engine';
+
+      const conf = Math.round((ev.confidence_score || 0) * 100);
+      document.getElementById('metricConf').innerHTML =
+        `${conf}% <span style="font-size:11px;color:var(--green)">${ev.confidence_rating || ''}</span>`;
+      document.getElementById('metricConsensus').textContent = ev.community_consensus_status || '—';
+      document.getElementById('metricRec').textContent = ev.primary_recommendation || '—';
+      document.getElementById('metricIssues').textContent = data.total_issues_scraped || '—';
+
+      // Labels
+      const labelsBar = document.getElementById('labelsBar');
+      labelsBar.innerHTML = '';
+      (data.common_labels || []).forEach(lb => {
+        labelsBar.innerHTML += `<span class="label-chip">${escapeHtml(lb)}</span>`;
+      });
+
+      // Pane 1: Decision
+      const decisionGrid = document.getElementById('decisionGrid');
+      decisionGrid.innerHTML = '';
+      const flows = data.decision_flowchart || [];
+      if (!flows.length) {
+        decisionGrid.innerHTML = emptyCard('No decision flowchart data for this query.');
+      } else {
+        flows.forEach(item => {
+          decisionGrid.innerHTML += `
+            <div class="flow-card">
+              <div class="flow-condition">📌 ${escapeHtml(item.condition || '')}</div>
+              <div class="flow-approach">➡️ ${escapeHtml(item.recommended_approach || '')}</div>
+              <div class="flow-why">💡 ${escapeHtml(item.why || '')}</div>
+            </div>`;
+        });
+      }
+
+      // Pane 2: Matrix
+      const matrixGrid = document.getElementById('matrixGrid');
+      matrixGrid.innerHTML = '';
+      const matrix = data.solution_matrix || [];
+      if (!matrix.length) {
+        matrixGrid.innerHTML = emptyCard('No solution matrix entries found.');
+      } else {
+        matrix.forEach(item => {
+          const typeClass = {
+            'Resolution': 'type-resolution', 'Workaround': 'type-workaround',
+            'Expert Suggestion': 'type-expert', 'Community Majority': 'type-community',
+          }[item.type] || 'type-community';
+          const pros = (item.pros || []).map(p => `<li>${escapeHtml(p)}</li>`).join('');
+          const cons = (item.cons || []).map(c => `<li>${escapeHtml(c)}</li>`).join('');
+          matrixGrid.innerHTML += `
+            <div class="matrix-card">
+              <div>
+                <span class="matrix-badge ${typeClass}">${escapeHtml(item.type || '')}</span>
+                <div class="matrix-title">${escapeHtml(item.approach_name || '')}</div>
+                <div class="matrix-meta">@${escapeHtml(item.author || '')} (${escapeHtml(item.credibility_tier || '')} Tier) • 👍 ${item.upvotes || 0}</div>
+                <ul class="matrix-list pros">${pros}</ul>
+                <ul class="matrix-list cons">${cons}</ul>
+              </div>
+              <div class="best-for"><strong>Best For:</strong> ${escapeHtml(item.best_for || '')}</div>
+            </div>`;
+        });
+      }
+
+      // Pane 3: Code
+      const codeGrid = document.getElementById('codeGrid');
+      codeGrid.innerHTML = '';
+      const blueprints = data.code_blueprints || [];
+      if (!blueprints.length) {
+        codeGrid.innerHTML = emptyCard('No code blueprints extracted.');
+      } else {
+        blueprints.forEach(item => {
+          codeGrid.innerHTML += `
+            <div class="code-blueprint">
+              <div class="code-header">
+                <div class="code-title">🐙 ${escapeHtml(item.title || '')} <span class="badge-perf">${escapeHtml(item.performance_badge || '')}</span></div>
+                <div style="font-size:12px;color:var(--muted);">${escapeHtml(item.supported_versions || '')}</div>
+              </div>
+              <div class="code-body">${escapeHtml(item.code || '')}</div>
+              <div class="code-exp">${escapeHtml(item.explanation || '')}</div>
+            </div>`;
+        });
+      }
+
+      // Pane 4: Credibility
+      const cred = data.credibility_radar || {};
+      document.getElementById('credDesc').textContent = cred.summary || '';
+      document.getElementById('credTop').textContent = `@${cred.top_contributor || 'N/A'}`;
+      document.getElementById('credFollowers').textContent = (cred.total_rep_represented || 0).toLocaleString();
+      document.getElementById('credResolution').textContent = cred.accepted_ratio_signal || 'N/A';
+
+      // Pane 5: Pitfalls
+      const pitfallsGrid = document.getElementById('pitfallsGrid');
+      pitfallsGrid.innerHTML = '';
+      const pitfalls = data.pitfalls_and_antipatterns || [];
+      if (!pitfalls.length) {
+        pitfallsGrid.innerHTML = emptyCard('No notable pitfalls identified.', 'info');
+      } else {
+        pitfalls.forEach(item => {
+          pitfallsGrid.innerHTML += `
+            <div class="pitfall-card">
+              <div class="pitfall-title">⚠️ ${escapeHtml(item.title || '')} (${escapeHtml(item.severity || '')})</div>
+              <div class="pitfall-desc">${escapeHtml(item.description || '')}</div>
+              <div class="pitfall-alt">✅ Alternative: ${escapeHtml(item.alternative || '')}</div>
+            </div>`;
+        });
+      }
+
+      // Pane 6: Failure analysis
+      renderFailureAnalysis(data);
+    }
+
+    function renderFailureAnalysis(data) {
+      const grid = document.getElementById('failureGrid');
+      grid.innerHTML = '';
+      const items = [];
+
+      const source = data.source || '';
+      const usingFallback = source.toLowerCase().includes('intelligence engine') || source.includes('Add GEMINI');
+      items.push({
+        severity: usingFallback ? 'warning' : 'ok',
+        title: usingFallback ? '⚠️ Algorithmic Fallback Mode' : '✅ Gemini AI Engine Active',
+        body: `Source: <code>${escapeHtml(source)}</code>${usingFallback ? '<br>Add a Gemini API key for LLM-powered deep analysis.' : ''}`,
+      });
+
+      const ev = data.executive_verdict || {};
+      const conf = ev.confidence_score || 0;
+      items.push({
+        severity: conf < 0.4 ? 'critical' : conf < 0.65 ? 'warning' : 'ok',
+        title: conf < 0.4 ? '🔴 Low Confidence' : conf < 0.65 ? '🟡 Moderate Confidence' : '🟢 Confidence Acceptable',
+        body: `Score: <code>${Math.round(conf * 100)}%</code> — Rating: <code>${escapeHtml(ev.confidence_rating || 'N/A')}</code>`,
+      });
+
+      const empty = [];
+      if (!(data.decision_flowchart || []).length) empty.push('Decision Flowchart');
+      if (!(data.solution_matrix || []).length) empty.push('Solution Matrix');
+      if (!(data.code_blueprints || []).length) empty.push('Code Blueprints');
+      if (empty.length) {
+        items.push({
+          severity: 'warning',
+          title: `⚠️ Empty Sections (${empty.length})`,
+          body: `Missing: <code>${empty.join('</code>, <code>')}</code><br>May indicate a sparse query or GitHub rate limiting.`,
+        });
+      } else {
+        items.push({ severity: 'ok', title: '✅ All Sections Populated', body: 'All dashboard sections contain data.' });
+      }
+
+      items.push({
+        severity: (data.resolution_rate || 0) < 0.1 ? 'warning' : 'ok',
+        title: (data.resolution_rate || 0) < 0.1 ? '⚠️ Low Resolution Rate' : '✅ Good Resolution Coverage',
+        body: `Resolution comment rate: <code>${Math.round((data.resolution_rate || 0) * 100)}%</code><br>Issues scraped: <code>${data.total_issues_scraped || 0}</code>`,
+      });
+
+      items.forEach(item => {
+        grid.innerHTML += `
+          <div class="failure-card severity-${item.severity}">
+            <div class="failure-card-title">${item.title}</div>
+            <div class="failure-card-body">${item.body}</div>
+          </div>`;
+      });
+
+      const hasIssues = items.some(i => i.severity === 'critical' || i.severity === 'warning');
+      const btn = document.getElementById('failureTabBtn');
+      btn.style.display = 'inline-block';
+      if (hasIssues) {
+        btn.style.background = 'rgba(210,153,34,0.15)';
+        btn.style.borderColor = 'var(--yellow)';
+        btn.style.color = 'var(--yellow)';
+      }
+    }
+
+    function emptyCard(msg, severity = 'warning') {
+      return `<div class="failure-card severity-${severity}"><div class="failure-card-title">ℹ️ No Data</div><div class="failure-card-body">${msg}</div></div>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('queryInput').value = 'memory leak asyncio Python';
+      executeSearch();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stack Overflow Intelligence</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3250;
+      --accent: #f48024;
+      --accent2: #f69c55;
+      --green: #34d399;
+      --yellow: #fbbf24;
+      --red: #f87171;
+      --blue: #60a5fa;
+      --purple: #a78bfa;
+      --cyan: #22d3ee;
+      --text: #e2e8f0;
+      --muted: #8892b0;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .tagline {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .so-badge {
+      background: var(--accent);
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav a {
+      color: var(--muted);
+      font-size: 13px;
+      text-decoration: none;
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      transition: all .2s;
+    }
+
+    .nav a:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .search-section {
+      max-width: 760px;
+      margin: 48px auto 0;
+      padding: 0 24px;
+    }
+
+    .search-section h1 {
+      font-size: 28px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .search-section p {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 28px;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      transition: border-color .2s;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--accent);
+    }
+
+    .search-box input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 16px;
+    }
+
+    .search-box input::placeholder {
+      color: var(--muted);
+    }
+
+    .search-box button {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      color: white;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 22px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: opacity .2s;
+      white-space: nowrap;
+    }
+
+    .search-box button:hover {
+      opacity: .88;
+    }
+
+    .search-box button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .examples {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .chip {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all .2s;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .loading {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding: 64px 24px;
+      text-align: center;
+    }
+
+    .loading.active {
+      display: flex;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .loading-step {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .results {
+      display: none;
+      max-width: 920px;
+      margin: 40px auto 60px;
+      padding: 0 24px;
+    }
+
+    .results.active {
+      display: block;
+    }
+
+    .meta-bar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 13px;
+    }
+
+    .meta-item {
+      color: var(--muted);
+    }
+
+    .meta-item strong {
+      color: var(--text);
+    }
+
+    .conf-badge {
+      margin-left: auto;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .conf-High {
+      background: rgba(52, 211, 153, .15);
+      color: var(--green);
+      border: 1px solid rgba(52, 211, 153, .3);
+    }
+
+    .conf-Medium {
+      background: rgba(251, 191, 36, .15);
+      color: var(--yellow);
+      border: 1px solid rgba(251, 191, 36, .3);
+    }
+
+    .conf-Low {
+      background: rgba(248, 113, 113, .15);
+      color: var(--red);
+      border: 1px solid rgba(248, 113, 113, .3);
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+
+    .tag {
+      background: rgba(96, 165, 250, .1);
+      border: 1px solid rgba(96, 165, 250, .25);
+      color: var(--blue);
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 4px;
+    }
+
+    .headline-card {
+      background: linear-gradient(135deg, rgba(244, 128, 36, .1), rgba(246, 156, 85, .06));
+      border: 1px solid rgba(244, 128, 36, .3);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      margin-bottom: 28px;
+    }
+
+    .headline-card .label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .headline-card .text {
+      font-size: 17px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 32px 0 14px;
+    }
+
+    .insights-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .insight-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      border-left: 3px solid transparent;
+    }
+
+    .insight-card.accepted {
+      border-left-color: var(--green);
+    }
+
+    .insight-card.consensus {
+      border-left-color: var(--cyan);
+    }
+
+    .insight-card.expert {
+      border-left-color: var(--purple);
+    }
+
+    .insight-card.diverse {
+      border-left-color: var(--yellow);
+    }
+
+    .insight-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .type-badge {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 20px;
+    }
+
+    .badge-accepted {
+      background: rgba(52, 211, 153, .15);
+      color: var(--green);
+    }
+
+    .badge-consensus {
+      background: rgba(34, 211, 238, .15);
+      color: var(--cyan);
+    }
+
+    .badge-expert {
+      background: rgba(167, 139, 250, .15);
+      color: var(--purple);
+    }
+
+    .badge-diverse {
+      background: rgba(251, 191, 36, .15);
+      color: var(--yellow);
+    }
+
+    .insight-conf {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .insight-summary {
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+
+    .insight-evidence {
+      font-size: 13px;
+      color: var(--muted);
+      font-style: italic;
+      line-height: 1.6;
+      border-left: 2px solid var(--border);
+      padding-left: 12px;
+      margin-bottom: 14px;
+    }
+
+    .insight-sources {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .source-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      text-decoration: none;
+      color: var(--text);
+      transition: border-color .2s;
+    }
+
+    .source-chip:hover {
+      border-color: var(--accent);
+    }
+
+    .src-author {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .tier-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 10px;
+    }
+
+    .tier-Expert {
+      background: rgba(52, 211, 153, .2);
+      color: var(--green);
+    }
+
+    .tier-Trusted {
+      background: rgba(251, 191, 36, .2);
+      color: var(--yellow);
+    }
+
+    .tier-Regular {
+      background: rgba(226, 232, 240, .1);
+      color: var(--muted);
+    }
+
+    .tier-Novice {
+      background: rgba(226, 232, 240, .06);
+      color: var(--muted);
+    }
+
+    .accepted-check {
+      color: var(--green);
+      font-size: 13px;
+    }
+
+    .table-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: auto;
+    }
+
+    .attr-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .attr-table th {
+      text-align: left;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .attr-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(46, 50, 80, .5);
+      vertical-align: middle;
+    }
+
+    .attr-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .attr-table tr:hover td {
+      background: rgba(255, 255, 255, .02);
+    }
+
+    .attr-author {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .cred-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cred-bg {
+      flex: 1;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      max-width: 80px;
+    }
+
+    .cred-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+
+    .error-box {
+      background: rgba(248, 113, 113, .1);
+      border: 1px solid rgba(248, 113, 113, .3);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      color: var(--red);
+      font-size: 14px;
+      display: none;
+      max-width: 920px;
+      margin: 24px auto;
+      padding-left: 24px;
+    }
+
+    .error-box.active {
+      display: block;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div>
+      <div class="logo">⚡ Stack Overflow Intelligence</div>
+      <div class="tagline">Evidence-backed answers from the developer community</div>
+    </div>
+    <div class="nav">
+      <a href="/compare">Comparative Study</a>
+      <a href="/ai-dashboard" style="color:var(--accent); font-weight:600; border-color:var(--accent);">✨ AI Dashboard</a>
+    </div>
+    <div class="so-badge">
+      <svg width="14" height="14" viewBox="0 0 32 32" fill="white">
+        <path
+          d="M26.4 32H2.9V20.9H5.5v8.6h18.3v-8.6h2.6V32zM8 23.8l13.1 2.8.5-2.6-13.1-2.7-.5 2.5zm1.6-5.9l12.2 5.7 1.1-2.4-12.2-5.7-1.1 2.4zm3.3-5.6l10.3 8.5 1.7-2-10.3-8.5-1.7 2zm5.7-6.7l-2.1 1.5 8 11.1 2.1-1.5L18.6 5.6zm-11.2 26h13v-2.6H7.4v2.6z" />
+      </svg>
+      Powered by Stack Overflow
+    </div>
+  </header>
+
+  <div class="search-section">
+    <h1>Ask the Developer Community</h1>
+    <p>We search Stack Overflow, evaluate contributor credibility, and synthesize evidence-backed answers.</p>
+    <div class="search-box">
+      <input id="queryInput" type="text"
+        placeholder="e.g. how to reverse a string in Python, best way to handle async errors…" />
+      <button id="searchBtn" onclick="doSearch()">Search Stack Overflow</button>
+    </div>
+    <div class="examples">
+      <span class="chip" onclick="setQ('how to reverse a list in Python')">reverse list Python</span>
+      <span class="chip" onclick="setQ('difference between let const var JavaScript')">let vs const vs var</span>
+      <span class="chip" onclick="setQ('how to center a div CSS')">center a div CSS</span>
+      <span class="chip" onclick="setQ('best way to handle exceptions Python')">handle exceptions Python</span>
+      <span class="chip" onclick="setQ('how does async await work JavaScript')">async await JS</span>
+    </div>
+  </div>
+
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <div>
+      <div style="font-weight:600;margin-bottom:6px;">Searching Stack Overflow…</div>
+      <div class="loading-step" id="loadingStep">Finding relevant questions</div>
+    </div>
+  </div>
+
+  <div class="error-box" id="errorBox"></div>
+  <div class="results" id="results"></div>
+
+  <script>
+    const steps = [
+      "Finding relevant questions…",
+      "Fetching top answers…",
+      "Evaluating contributor profiles…",
+      "Detecting consensus patterns…",
+      "Synthesizing evidence-backed insights…",
+    ];
+    let stepTimer = null;
+
+    function setQ(q) { document.getElementById("queryInput").value = q; }
+    document.getElementById("queryInput").addEventListener("keydown", e => { if (e.key === "Enter") doSearch(); });
+
+    function startSteps() {
+      let i = 0;
+      document.getElementById("loadingStep").textContent = steps[0];
+      stepTimer = setInterval(() => { i = (i + 1) % steps.length; document.getElementById("loadingStep").textContent = steps[i]; }, 2500);
+    }
+    function stopSteps() { if (stepTimer) clearInterval(stepTimer); }
+
+    async function doSearch() {
+      const q = document.getElementById("queryInput").value.trim();
+      if (!q) return;
+      document.getElementById("results").classList.remove("active");
+      document.getElementById("results").innerHTML = "";
+      document.getElementById("errorBox").classList.remove("active");
+      document.getElementById("loading").classList.add("active");
+      document.getElementById("searchBtn").disabled = true;
+      startSteps();
+      try {
+        const res = await fetch("/api/search", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query: q }) });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Server error");
+        stopSteps();
+        document.getElementById("loading").classList.remove("active");
+        render(data);
+      } catch (err) {
+        stopSteps();
+        document.getElementById("loading").classList.remove("active");
+        const eb = document.getElementById("errorBox");
+        eb.textContent = "Error: " + err.message;
+        eb.classList.add("active");
+      } finally { document.getElementById("searchBtn").disabled = false; }
+    }
+
+    const icons = { accepted: "✅", consensus: "🤝", expert: "🎓", diverse: "🔀" };
+    function esc(s) { if (!s) return ""; return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+    function render(data) {
+      const c = document.getElementById("results");
+      c.innerHTML = "";
+
+      // Tags
+      if (data.tags && data.tags.length) {
+        const tagsHtml = data.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("");
+        c.innerHTML += `<div class="tags">${tagsHtml}</div>`;
+      }
+
+      // Meta bar
+      const qLinks = (data.questions_covered || []).slice(0, 5).map((u, i) =>
+        `<a href="${esc(u)}" target="_blank" rel="noopener" style="color:var(--accent);font-size:12px;">Q${i + 1}</a>`
+      ).join(" ");
+      c.innerHTML += `
+    <div class="meta-bar">
+      <div class="meta-item">🗣 <strong>${data.total_voices}</strong> answers analyzed</div>
+      <div class="meta-item">📋 Questions: ${qLinks || "—"}</div>
+      <span class="conf-badge conf-${esc(data.overall_confidence_label)}">
+        ${esc(data.overall_confidence_label)} Confidence — ${Math.round(data.overall_confidence * 100)}%
+      </span>
+    </div>`;
+
+      // Headline
+      c.innerHTML += `
+    <div class="headline-card">
+      <div class="label">📌 Top Answer</div>
+      <div class="text">${esc(data.headline)}</div>
+    </div>`;
+
+      // Insights
+      if (data.insights && data.insights.length) {
+        c.innerHTML += `<div class="section-title">Community Insights</div>`;
+        const grid = document.createElement("div");
+        grid.className = "insights-grid";
+        for (const ins of data.insights) {
+          const srcs = (ins.sources || []).slice(0, 4).map(s => `
+        <a class="source-chip" href="${esc(s.url)}" target="_blank" rel="noopener">
+          <span class="src-author">${esc(s.author)}</span>
+          <span class="tier-badge tier-${esc(s.tier)}">${esc(s.tier)}</span>
+          ${s.is_accepted ? '<span class="accepted-check">✓</span>' : ''}
+          <span style="color:var(--muted)">▲${(s.score || 0).toLocaleString()}</span>
+          <span style="color:var(--muted);font-size:11px;">rep:${(s.reputation || 0).toLocaleString()}</span>
+        </a>`).join("");
+          const card = document.createElement("div");
+          card.className = `insight-card ${ins.type}`;
+          card.innerHTML = `
+        <div class="insight-header">
+          <span class="type-badge badge-${ins.type}">${icons[ins.type] || "💬"} ${ins.type.toUpperCase()}</span>
+          <span class="insight-conf">${ins.confidence_label} · ${Math.round(ins.confidence * 100)}%</span>
+        </div>
+        <div class="insight-summary">${esc(ins.summary)}</div>
+        ${ins.evidence ? `<div class="insight-evidence">${esc(ins.evidence)}</div>` : ""}
+        <div class="insight-sources">${srcs}</div>`;
+          grid.appendChild(card);
+        }
+        c.appendChild(grid);
+      }
+
+      // Attribution table
+      const seen = new Set(); const all = [];
+      for (const ins of (data.insights || [])) {
+        for (const s of (ins.sources || [])) {
+          if (!seen.has(s.author)) { all.push({ ...s, type: ins.type }); seen.add(s.author); }
+        }
+      }
+      all.sort((a, b) => b.credibility_score - a.credibility_score);
+
+      if (all.length) {
+        c.innerHTML += `<div class="section-title" style="margin-top:36px;">Source Attribution</div>`;
+        const rows = all.map(s => `
+      <tr>
+        <td><a class="attr-author" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.author)}</a></td>
+        <td><span class="tier-badge tier-${esc(s.tier)}">${esc(s.tier)}</span></td>
+        <td><div class="cred-wrap"><div class="cred-bg"><div class="cred-fill" style="width:${Math.round(s.credibility_score * 100)}%"></div></div><span style="color:var(--muted);font-size:12px;">${(s.credibility_score * 100).toFixed(0)}%</span></div></td>
+        <td style="color:var(--muted)">▲ ${(s.score || 0).toLocaleString()}</td>
+        <td style="color:var(--muted)">${(s.reputation || 0).toLocaleString()}</td>
+        <td style="color:var(--green);font-weight:700">${s.is_accepted ? "✓ Accepted" : "—"}</td>
+        <td style="color:var(--yellow)">${"★".repeat(Math.min(s.gold_badges || 0, 5)) || "—"}</td>
+        <td style="color:var(--muted);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(s.question)}">${esc(s.question)}</td>
+      </tr>`).join("");
+        c.innerHTML += `
+      <div class="table-wrapper">
+        <table class="attr-table">
+          <thead><tr><th>Author</th><th>Tier</th><th>Credibility</th><th>Votes</th><th>Reputation</th><th>Accepted</th><th>Gold ★</th><th>Question</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
+      }
+
+      c.classList.add("active");
+      c.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  </script>
+</body>
+
+</html>

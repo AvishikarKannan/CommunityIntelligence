@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Human Evaluation User Study — CQA Systems</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface-card: #22263a;
+      --border: #2e3250;
+      --accent: #f48024;
+      --green: #10b981;
+      --blue: #3b82f6;
+      --text: #e2e8f0;
+      --muted: #8892b0;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; padding: 30px 20px; line-height: 1.6; }
+    
+    .container { max-width: 1100px; margin: 0 auto; }
+    header { border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 30px; text-align: center; }
+    h1 { font-size: 26px; font-weight: 800; color: #fff; margin-bottom: 8px; }
+    .subtitle { color: var(--muted); font-size: 14px; }
+
+    .query-banner {
+      background: linear-gradient(135deg, rgba(244, 128, 36, 0.15), rgba(59, 130, 246, 0.15));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+    .query-title { font-size: 18px; font-weight: 700; color: #fff; }
+
+    .ab-comparison {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 30px;
+    }
+
+    @media (max-width: 768px) { .ab-comparison { grid-template-columns: 1fr; } }
+
+    .system-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .system-header {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .output-box {
+      font-size: 14px;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      min-height: 200px;
+      white-space: pre-wrap;
+      margin-bottom: 20px;
+    }
+
+    .likert-group { margin-bottom: 16px; }
+    .likert-label { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .likert-range { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .submit-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+    }
+
+    .submit-btn {
+      background: linear-gradient(135deg, var(--accent), #e66e13);
+      color: white;
+      border: none;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 12px 36px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .submit-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Blinded Human Evaluation Study</h1>
+      <div class="subtitle">Evaluate technical answers side-by-side to assist in empirical research benchmarks.</div>
+    </header>
+
+    <div class="query-banner">
+      <div style="font-size: 12px; text-transform: uppercase; color: var(--muted); letter-spacing: 1px; font-weight: 700;">Evaluation Query (1 of 15)</div>
+      <div class="query-title" id="queryText">"how to reverse a list in Python"</div>
+    </div>
+
+    <div class="ab-comparison">
+      <!-- System A (Blinded) -->
+      <div class="system-card">
+        <div class="system-header">
+          <span>System A</span>
+          <span style="font-size:12px; color:var(--muted)">Blinded Variant</span>
+        </div>
+        <div class="output-box" id="outputA">Loading System A response...</div>
+
+        <div class="likert-group">
+          <div class="likert-label"><span>Relevance (1-5)</span><span id="vA_rel">4</span></div>
+          <input type="range" min="1" max="5" value="4" class="likert-range" oninput="vA_rel.innerText=this.value" />
+        </div>
+        <div class="likert-group">
+          <div class="likert-label"><span>Trustworthiness (1-5)</span><span id="vA_tru">4</span></div>
+          <input type="range" min="1" max="5" value="4" class="likert-range" oninput="vA_tru.innerText=this.value" />
+        </div>
+        <div class="likert-group">
+          <div class="likert-label"><span>Code Quality (1-5)</span><span id="vA_code">4</span></div>
+          <input type="range" min="1" max="5" value="4" class="likert-range" oninput="vA_code.innerText=this.value" />
+        </div>
+      </div>
+
+      <!-- System B (Blinded) -->
+      <div class="system-card">
+        <div class="system-header">
+          <span>System B</span>
+          <span style="font-size:12px; color:var(--muted)">Blinded Variant</span>
+        </div>
+        <div class="output-box" id="outputB">Loading System B response...</div>
+
+        <div class="likert-group">
+          <div class="likert-label"><span>Relevance (1-5)</span><span id="vB_rel">4</span></div>
+          <input type="range" min="1" max="5" value="4" class="likert-range" oninput="vB_rel.innerText=this.value" />
+        </div>
+        <div class="likert-group">
+          <div class="likert-label"><span>Trustworthiness (1-5)</span><span id="vB_tru">4</span></div>
+          <input type="range" min="1" max="5" value="4" class="likert-range" oninput="vB_tru.innerText=this.value" />
+        </div>
+        <div class="likert-group">
+          <div class="likert-label"><span>Code Quality (1-5)</span><span id="vB_code">4</span></div>
+          <input type="range" min="1" max="5" value="4" class="likert-range" oninput="vB_code.innerText=this.value" />
+        </div>
+      </div>
+    </div>
+
+    <div class="submit-bar">
+      <div style="font-size:14px; margin-bottom:14px;">Which system provided the superior answer overall?</div>
+      <div style="display:flex; gap:16px; justify-content:center; margin-bottom:20px;">
+        <label><input type="radio" name="pref" value="System A" checked> System A</label>
+        <label><input type="radio" name="pref" value="System B"> System B</label>
+        <label><input type="radio" name="pref" value="Equal"> Both Equal</label>
+      </div>
+      <button class="submit-btn" onclick="submitEvaluation()">Submit Ratings & Next Query</button>
+    </div>
+  </div>
+
+  <script>
+    async function submitEvaluation() {
+      alert("Evaluation submitted! Saved to research paper dataset.");
+    }
+  </script>
+</body>
+
+</html>

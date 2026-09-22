@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Combined Intelligence — Stack Overflow &amp; GitHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0d14;
+      --surface: #141724;
+      --surface-card: #1c2033;
+      --border: #2d3452;
+      /* SO orange */
+      --so: #f48024;
+      --so-glow: rgba(244,128,36,0.2);
+      --so-bg: rgba(244,128,36,0.1);
+      /* GH blue-green */
+      --gh: #3fb950;
+      --gh-glow: rgba(63,185,80,0.2);
+      --gh-bg: rgba(63,185,80,0.1);
+      /* Shared */
+      --accent2: #58a6ff;
+      --accent2-glow: rgba(88,166,255,0.2);
+      --green: #3fb950;
+      --yellow: #d29922;
+      --yellow-bg: rgba(210,153,34,0.12);
+      --red: #f85149;
+      --red-bg: rgba(248,81,73,0.12);
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --shadow: 0 10px 30px -10px rgba(0,0,0,0.6);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, sans-serif; min-height: 100vh; line-height: 1.5; }
+
+    /* ── Header ── */
+    header {
+      background: rgba(20,23,36,0.9); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border); padding: 14px 36px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icons { display: flex; gap: 4px; }
+    .brand-icon {
+      width: 32px; height: 32px; border-radius: 7px;
+      display: grid; place-items: center; font-size: 17px;
+    }
+    .icon-so { background: linear-gradient(135deg, #f48024, #e66e13); }
+    .icon-gh { background: #24292f; border: 1px solid #30363d; }
+    .logo { font-size: 17px; font-weight: 700; background: linear-gradient(135deg, #e6edf3, #8b949e); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .sublogo { font-size: 11px; font-weight: 600; margin-top: 1px; background: linear-gradient(90deg, var(--so), var(--gh)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    .nav { display: flex; align-items: center; gap: 10px; }
+    .nav a { color: var(--muted); font-size: 13px; text-decoration: none; padding: 7px 14px; border-radius: var(--radius-md); border: 1px solid var(--border); transition: all 0.2s; }
+    .nav a:hover { color: var(--text); border-color: var(--accent2); }
+    .nav a.active { color: white; background: linear-gradient(135deg, rgba(244,128,36,0.15), rgba(63,185,80,0.15)); border-color: var(--accent2); }
+    .key-btn { background: var(--surface-card); border: 1px solid var(--border); color: var(--text); font-size: 12px; padding: 7px 13px; border-radius: var(--radius-md); cursor: pointer; display: flex; align-items: center; gap: 6px; transition: border-color 0.2s; }
+    .key-btn:hover { border-color: var(--accent2); }
+
+    /* ── Main ── */
+    main { max-width: 1440px; margin: 0 auto; padding: 36px 24px; }
+
+    /* ── Hero ── */
+    .hero { text-align: center; margin-bottom: 36px; }
+    .hero h1 { font-size: 32px; font-weight: 800; letter-spacing: -0.6px; margin-bottom: 10px; background: linear-gradient(135deg, #f48024 0%, #e6edf3 50%, #3fb950 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { color: var(--muted); font-size: 14px; max-width: 680px; margin: 0 auto 24px; }
+
+    .search-box { background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 6px 8px 6px 20px; display: flex; align-items: center; gap: 12px; max-width: 800px; margin: 0 auto; transition: border-color 0.2s, box-shadow 0.2s; }
+    .search-box:focus-within { border-color: var(--accent2); box-shadow: 0 0 20px var(--accent2-glow); }
+    .search-box input { background: transparent; border: none; outline: none; color: var(--text); font-size: 15px; flex: 1; font-family: inherit; }
+
+    .search-btn { background: linear-gradient(135deg, var(--so), var(--gh)); color: white; border: none; font-weight: 600; font-size: 14px; padding: 11px 24px; border-radius: var(--radius-md); cursor: pointer; white-space: nowrap; transition: opacity 0.2s; }
+    .search-btn:hover { opacity: 0.9; }
+
+    .presets { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+    .preset-chip { background: var(--surface); border: 1px solid var(--border); color: var(--muted); font-size: 12px; padding: 5px 12px; border-radius: 20px; cursor: pointer; transition: all 0.2s; }
+    .preset-chip:hover { color: var(--accent2); border-color: var(--accent2); }
+
+    /* ── Keys drawer ── */
+    .keys-drawer { background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px 22px; max-width: 700px; margin: 16px auto 0; display: none; }
+    .keys-drawer.open { display: block; }
+    .keys-drawer-title { font-size: 13px; font-weight: 600; color: var(--accent2); margin-bottom: 14px; }
+    .key-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
+    .key-row label { font-size: 12px; color: var(--muted); min-width: 130px; }
+    .key-row input { flex: 1; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 6px; font-size: 13px; }
+
+    /* ── Loader ── */
+    .loader-container { display: none; text-align: center; padding: 60px 0; }
+    .loader-row { display: flex; justify-content: center; gap: 40px; }
+    .loader-col { text-align: center; }
+    .spinner { width: 40px; height: 40px; border: 3px solid var(--border); border-radius: 50%; animation: spin 0.9s linear infinite; margin: 0 auto 10px; }
+    .spinner.so { border-top-color: var(--so); }
+    .spinner.gh { border-top-color: var(--gh); }
+    .loader-label { font-size: 13px; font-weight: 600; }
+    .loader-label.so { color: var(--so); }
+    .loader-label.gh { color: var(--gh); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Error ── */
+    .error-panel { display: none; background: var(--surface-card); border: 1px solid var(--red); border-left: 4px solid var(--red); border-radius: var(--radius-lg); padding: 22px 26px; margin-bottom: 20px; }
+    .error-panel.visible { display: block; }
+    .error-panel-title { font-size: 16px; font-weight: 700; color: var(--red); margin-bottom: 10px; }
+    .error-panel-body { font-size: 13px; color: var(--muted); font-family: 'Fira Code', monospace; background: var(--bg); padding: 10px 14px; border-radius: 7px; white-space: pre-wrap; margin-bottom: 12px; }
+    .error-actions { display: flex; gap: 10px; }
+    .btn-retry { background: linear-gradient(135deg, var(--so), var(--gh)); color: white; border: none; font-size: 13px; font-weight: 600; padding: 9px 18px; border-radius: var(--radius-md); cursor: pointer; }
+    .btn-dismiss { background: var(--surface); color: var(--muted); border: 1px solid var(--border); font-size: 13px; padding: 9px 18px; border-radius: var(--radius-md); cursor: pointer; }
+
+    /* ── Dashboard ── */
+    .dashboard { display: none; flex-direction: column; gap: 28px; }
+    .dashboard.visible { display: flex; }
+
+    /* ── Verdict row: side by side ── */
+    .verdict-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 900px) { .verdict-row { grid-template-columns: 1fr; } }
+
+    .verdict-card { border-radius: var(--radius-lg); padding: 22px 26px; position: relative; overflow: hidden; box-shadow: var(--shadow); }
+    .verdict-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+    .verdict-card.so-card { background: linear-gradient(135deg, rgba(244,128,36,0.06), rgba(20,23,36,0.95)); border: 1px solid rgba(244,128,36,0.3); }
+    .verdict-card.so-card::before { background: linear-gradient(90deg, var(--so), #e66e13); }
+    .verdict-card.gh-card { background: linear-gradient(135deg, rgba(63,185,80,0.06), rgba(20,23,36,0.95)); border: 1px solid rgba(63,185,80,0.3); }
+    .verdict-card.gh-card::before { background: linear-gradient(90deg, var(--gh), #2ea043); }
+
+    .vc-source { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 10px; }
+    .vc-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .dot-so { background: var(--so); }
+    .dot-gh { background: var(--gh); }
+    .vc-headline { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+    .vc-summary { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+    .vc-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .vc-metric { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px 14px; }
+    .vc-metric-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px; }
+    .vc-metric-value { font-size: 15px; font-weight: 700; }
+
+    /* ── Comparison table ── */
+    .compare-section { background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+    .compare-header { padding: 18px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .compare-title { font-size: 16px; font-weight: 700; }
+    .compare-table { width: 100%; border-collapse: collapse; }
+    .compare-table th { padding: 12px 18px; text-align: left; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); border-bottom: 1px solid var(--border); }
+    .compare-table td { padding: 12px 18px; font-size: 13px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .compare-table tr:last-child td { border-bottom: none; }
+    .compare-table th.so-col { color: var(--so); }
+    .compare-table th.gh-col { color: var(--gh); }
+    .agree-badge { background: rgba(63,185,80,0.12); color: var(--gh); border: 1px solid var(--gh); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 8px; }
+    .split-badge { background: var(--yellow-bg); color: var(--yellow); border: 1px solid var(--yellow); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 8px; }
+
+    /* ── Side-by-side tab panes ── */
+    .dual-pane { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 900px) { .dual-pane { grid-template-columns: 1fr; } }
+
+    .pane-column { display: flex; flex-direction: column; gap: 14px; }
+    .pane-column-header { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; padding-bottom: 10px; border-bottom: 2px solid; }
+    .pane-column-header.so { border-color: var(--so); color: var(--so); }
+    .pane-column-header.gh { border-color: var(--gh); color: var(--gh); }
+
+    /* Cards shared */
+    .flow-card { background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px; }
+    .flow-condition { color: var(--accent2); font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .flow-approach { font-family: 'Fira Code', monospace; font-size: 12px; color: var(--green); background: rgba(63,185,80,0.08); padding: 8px 10px; border-radius: 7px; margin-bottom: 6px; }
+    .flow-why { font-size: 12px; color: var(--muted); }
+
+    .code-blueprint { background: #0b0d14; border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
+    .code-header { background: var(--surface); padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; }
+    .code-body { padding: 14px; font-family: 'Fira Code', monospace; font-size: 12.5px; color: #e6edf3; white-space: pre-wrap; overflow-x: auto; line-height: 1.6; }
+    .code-exp { padding: 10px 14px; background: rgba(20,23,36,0.6); border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+
+    .pitfall-card { background: var(--surface-card); border-left: 3px solid var(--red); border-radius: var(--radius-md); padding: 14px; }
+    .pitfall-title { font-size: 14px; font-weight: 700; color: var(--red); margin-bottom: 5px; }
+    .pitfall-desc { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .pitfall-alt { font-family: 'Fira Code', monospace; font-size: 12px; color: var(--green); background: rgba(63,185,80,0.08); padding: 8px 10px; border-radius: 6px; }
+
+    /* ── Tab bar ── */
+    .tab-bar { display: flex; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 10px; overflow-x: auto; }
+    .tab-btn { background: var(--surface); border: 1px solid var(--border); color: var(--muted); font-size: 13px; font-weight: 600; padding: 9px 18px; border-radius: var(--radius-md); cursor: pointer; white-space: nowrap; transition: all 0.2s; }
+    .tab-btn:hover { color: var(--text); border-color: var(--accent2); }
+    .tab-btn.active { background: linear-gradient(135deg, var(--so), var(--gh)); color: white; border-color: transparent; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* ── Failure / analysis ── */
+    .failure-card { background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; margin-bottom: 12px; }
+    .failure-card-title { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+    .failure-card-body { font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .failure-card-body code { background: var(--bg); padding: 2px 6px; border-radius: 4px; font-family: 'Fira Code', monospace; color: var(--accent2); }
+    .severity-critical { border-left: 4px solid var(--red); }
+    .severity-warning  { border-left: 4px solid var(--yellow); }
+    .severity-info     { border-left: 4px solid var(--accent2); }
+    .severity-ok       { border-left: 4px solid var(--green); }
+
+    .empty-state { background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 20px; color: var(--muted); font-size: 13px; text-align: center; }
+
+    /* ── Off-topic panel ── */
+    .offtopic-panel { display: none; background: var(--surface-card); border: 1px solid var(--border); border-left: 4px solid var(--accent2); border-radius: var(--radius-lg); padding: 32px 36px; text-align: center; margin-bottom: 24px; }
+    .offtopic-panel.visible { display: block; }
+    .offtopic-icon { font-size: 40px; margin-bottom: 14px; }
+    .offtopic-title { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+    .offtopic-desc { font-size: 14px; color: var(--muted); max-width: 600px; margin: 0 auto; line-height: 1.6; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icons">
+        <div class="brand-icon icon-so">⚡</div>
+        <div class="brand-icon icon-gh">🐙</div>
+      </div>
+      <div>
+        <div class="logo">Combined Community Intelligence</div>
+        <div class="sublogo">Stack Overflow × GitHub</div>
+      </div>
+    </div>
+    <div class="nav">
+      <a href="/">SO Search</a>
+      <a href="/ai-dashboard">SO Intelligence</a>
+      <a href="/github">GitHub Intelligence</a>
+      <a href="/combined" class="active">Combined View</a>
+      <button class="key-btn" onclick="toggleKeysDrawer()">🔑 API Keys</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1>Stack Overflow × GitHub Intelligence</h1>
+      <p>Cross-reference community answers from both platforms simultaneously — compare recommendations, find consensus, and surface conflicts between SO solutions and GitHub issue discussions.</p>
+
+      <div class="search-box">
+        <input type="text" id="queryInput" placeholder="Search both communities (e.g. handling CORS in Express.js)..." onkeydown="if(event.key==='Enter') executeSearch()" />
+        <button class="search-btn" onclick="executeSearch()">⚡🐙 Analyze Both</button>
+      </div>
+
+      <div class="presets">
+        <span class="preset-chip" onclick="setQuery('how to center a div CSS')">🎨 center div CSS</span>
+        <span class="preset-chip" onclick="setQuery('CORS error Express Node.js')">🌐 CORS Express</span>
+        <span class="preset-chip" onclick="setQuery('Python async await best practices')">🐍 Python async</span>
+        <span class="preset-chip" onclick="setQuery('React state management Redux vs Context')">⚛️ React state</span>
+        <span class="preset-chip" onclick="setQuery('Docker multi-stage build optimization')">🐳 Docker build</span>
+      </div>
+
+      <div class="keys-drawer" id="keysDrawer">
+        <div class="keys-drawer-title">API Keys (both optional)</div>
+        <div class="key-row">
+          <label>Gemini API Key</label>
+          <input type="password" id="geminiKeyInput" placeholder="Enables LLM deep analysis" />
+        </div>
+        <div class="key-row">
+          <label>GitHub Token</label>
+          <input type="password" id="ghTokenInput" placeholder="ghp_xxx — raises GH rate limit" />
+        </div>
+        <button class="search-btn" style="padding:8px 16px;margin-top:6px;" onclick="saveKeys()">Save Keys</button>
+      </div>
+    </div>
+
+    <!-- Off-topic panel -->
+    <div class="offtopic-panel" id="offtopicPanel">
+      <div class="offtopic-icon">🔍</div>
+      <div class="offtopic-title">Outside Developer Community Scope</div>
+      <div class="offtopic-desc" id="offtopicDesc"></div>
+    </div>
+
+    <!-- Loader -->
+    <div class="loader-container" id="loader">
+      <div class="loader-row">
+        <div class="loader-col">
+          <div class="spinner so"></div>
+          <div class="loader-label so">Stack Overflow</div>
+        </div>
+        <div class="loader-col">
+          <div class="spinner gh"></div>
+          <div class="loader-label gh">GitHub Issues</div>
+        </div>
+      </div>
+      <p style="color:var(--muted);font-size:13px;margin-top:18px;">Running both searches in parallel...</p>
+    </div>
+
+    <!-- Error -->
+    <div class="error-panel" id="errorPanel">
+      <div class="error-panel-title">⚠️ Analysis Failed</div>
+      <div class="error-panel-body" id="errorMessage"></div>
+      <div class="error-actions">
+        <button class="btn-retry" onclick="retrySearch()">↩ Retry</button>
+        <button class="btn-dismiss" onclick="document.getElementById('errorPanel').classList.remove('visible')">Dismiss</button>
+      </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="dashboard" id="dashboard">
+
+      <!-- Unified Executive Summary Banner -->
+      <div class="unified-summary-banner" id="unifiedBanner" style="background: var(--surface-card); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: var(--radius-lg); padding: 24px 28px; margin-bottom: 24px; box-shadow: var(--shadow);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:20px;">🧠</span>
+            <span style="font-size:16px; font-weight:700; color:var(--text);" id="unifiedHeadline">Consolidated Solution Summary</span>
+          </div>
+          <span style="background: linear-gradient(135deg, rgba(244,128,36,0.15), rgba(88,166,255,0.15)); border:1px solid var(--border); color:var(--text); font-size:12px; font-weight:600; padding:4px 12px; border-radius:12px;">SO × GitHub Intelligence</span>
+        </div>
+        <div id="unifiedSummaryText" style="font-size:14.5px; color:var(--text); line-height:1.7; font-weight:400;">
+          Analyzing community solutions...
+        </div>
+      </div>
+
+      <!-- 1. Side-by-side verdict cards -->
+      <div class="verdict-row">
+        <div class="verdict-card so-card" id="soCard">
+          <div class="vc-source"><span class="vc-dot dot-so"></span> Stack Overflow</div>
+          <div class="vc-headline" id="soHeadline">—</div>
+          <div class="vc-summary" id="soSummary">—</div>
+          <div class="vc-metrics">
+            <div class="vc-metric"><div class="vc-metric-label">Confidence</div><div class="vc-metric-value" id="soConf">—</div></div>
+            <div class="vc-metric"><div class="vc-metric-label">Consensus</div><div class="vc-metric-value" style="font-size:12px;" id="soConsensus">—</div></div>
+            <div class="vc-metric"><div class="vc-metric-label">Top Recommendation</div><div class="vc-metric-value" style="font-size:12px; color:var(--so);" id="soRec">—</div></div>
+            <div class="vc-metric"><div class="vc-metric-label">Source</div><div class="vc-metric-value" style="font-size:11px; color:var(--muted);" id="soSource">—</div></div>
+          </div>
+        </div>
+
+        <div class="verdict-card gh-card" id="ghCard">
+          <div class="vc-source"><span class="vc-dot dot-gh"></span> GitHub Issues</div>
+          <div class="vc-headline" id="ghHeadline">—</div>
+          <div class="vc-summary" id="ghSummary">—</div>
+          <div class="vc-metrics">
+            <div class="vc-metric"><div class="vc-metric-label">Confidence</div><div class="vc-metric-value" id="ghConf">—</div></div>
+            <div class="vc-metric"><div class="vc-metric-label">Consensus</div><div class="vc-metric-value" style="font-size:12px;" id="ghConsensus">—</div></div>
+            <div class="vc-metric"><div class="vc-metric-label">Top Recommendation</div><div class="vc-metric-value" style="font-size:12px; color:var(--gh);" id="ghRec">—</div></div>
+            <div class="vc-metric"><div class="vc-metric-label">Issues Analyzed</div><div class="vc-metric-value" style="font-size:11px; color:var(--muted);" id="ghIssues">—</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Agreement comparison table -->
+      <div class="compare-section">
+        <div class="compare-header">
+          <div class="compare-title">📊 Cross-Platform Comparison</div>
+          <div id="overallAgreement"></div>
+        </div>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Signal</th>
+              <th class="so-col">⚡ Stack Overflow</th>
+              <th class="gh-col">🐙 GitHub</th>
+              <th>Agreement</th>
+            </tr>
+          </thead>
+          <tbody id="compareBody"></tbody>
+        </table>
+      </div>
+
+      <!-- 3. Tabbed dual-pane deep dive -->
+      <div>
+        <div class="tab-bar">
+          <button class="tab-btn active" onclick="switchTab('decisionPane', this)">🧠 Decision Flowcharts</button>
+          <button class="tab-btn" onclick="switchTab('codePane', this)">💻 Code Blueprints</button>
+          <button class="tab-btn" onclick="switchTab('pitfallsPane', this)">⚠️ Pitfalls</button>
+          <button class="tab-btn" id="failureTabBtn" onclick="switchTab('failurePane', this)" style="display:none;">🔍 Failure Analysis</button>
+        </div>
+
+        <!-- Decision flowcharts: side by side -->
+        <div class="tab-pane active" id="decisionPane">
+          <div class="dual-pane" style="margin-top:20px;">
+            <div class="pane-column">
+              <div class="pane-column-header so">⚡ Stack Overflow Flows</div>
+              <div id="soFlows"></div>
+            </div>
+            <div class="pane-column">
+              <div class="pane-column-header gh">🐙 GitHub Issue Flows</div>
+              <div id="ghFlows"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Code blueprints: side by side -->
+        <div class="tab-pane" id="codePane">
+          <div class="dual-pane" style="margin-top:20px;">
+            <div class="pane-column">
+              <div class="pane-column-header so">⚡ Stack Overflow Code</div>
+              <div id="soCode"></div>
+            </div>
+            <div class="pane-column">
+              <div class="pane-column-header gh">🐙 GitHub Code</div>
+              <div id="ghCode"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pitfalls: side by side -->
+        <div class="tab-pane" id="pitfallsPane">
+          <div class="dual-pane" style="margin-top:20px;">
+            <div class="pane-column">
+              <div class="pane-column-header so">⚡ Stack Overflow Pitfalls</div>
+              <div id="soPitfalls"></div>
+            </div>
+            <div class="pane-column">
+              <div class="pane-column-header gh">🐙 GitHub Pitfalls</div>
+              <div id="ghPitfalls"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Failure analysis -->
+        <div class="tab-pane" id="failurePane">
+          <div style="margin-top:20px;" id="failureGrid"></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    document.getElementById('geminiKeyInput').value = localStorage.getItem('gemini_api_key') || '';
+    document.getElementById('ghTokenInput').value = localStorage.getItem('gh_token') || '';
+    let lastQuery = '';
+
+    function saveKeys() {
+      const gk = document.getElementById('geminiKeyInput').value.trim();
+      const ght = document.getElementById('ghTokenInput').value.trim();
+      if (gk) localStorage.setItem('gemini_api_key', gk);
+      if (ght) localStorage.setItem('gh_token', ght);
+      alert('Keys saved!');
+      toggleKeysDrawer();
+    }
+    function toggleKeysDrawer() { document.getElementById('keysDrawer').classList.toggle('open'); }
+    function setQuery(q) { document.getElementById('queryInput').value = q; executeSearch(); }
+    function switchTab(id, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(id).classList.add('active');
+    }
+    function showOffTopic(message) {
+      document.getElementById('offtopicDesc').textContent = message;
+      document.getElementById('offtopicPanel').classList.add('visible');
+      document.getElementById('dashboard').classList.remove('visible');
+    }
+
+    function retrySearch() {
+      document.getElementById('errorPanel').classList.remove('visible');
+      if (lastQuery) { document.getElementById('queryInput').value = lastQuery; executeSearch(); }
+    }
+
+    async function executeSearch() {
+      const query = document.getElementById('queryInput').value.trim();
+      if (!query) return;
+      lastQuery = query;
+
+      document.getElementById('loader').style.display = 'block';
+      document.getElementById('dashboard').classList.remove('visible');
+      document.getElementById('errorPanel').classList.remove('visible');
+      const ot = document.getElementById('offtopicPanel');
+      if (ot) ot.classList.remove('visible');
+
+      const geminiKey = localStorage.getItem('gemini_api_key') || '';
+      const ghToken = localStorage.getItem('gh_token') || '';
+
+      try {
+        const resp = await fetch('/api/combined/search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query, gemini_api_key: geminiKey, gh_token: ghToken }),
+        });
+        if (!resp.ok) {
+          let detail = resp.statusText;
+          try { detail = (await resp.json()).detail || detail; } catch(_) {}
+          throw new Error(`Server error ${resp.status}: ${detail}`);
+        }
+        const data = await resp.json();
+        if (!data || typeof data !== 'object') throw new Error('Empty or malformed response.');
+        renderDashboard(data);      } catch(err) {
+        document.getElementById('errorMessage').textContent =
+          err.message + '\n\nPossible causes:\n' +
+          '  • One or both APIs are rate limited\n' +
+          '  • Network or server error — check the api.py terminal\n' +
+          '  • No matching results for this query on one or both platforms';
+        document.getElementById('errorPanel').classList.add('visible');
+      } finally {
+        document.getElementById('loader').style.display = 'none';
+      }
+    }
+
+    function renderDashboard(data) {
+      // If both sides are off-topic, show the single off-topic panel instead of the dashboard
+      const so = data.stackoverflow || {};
+      const gh = data.github || {};
+      const bothOffTopic = so.off_topic && gh.off_topic;
+      const eitherOffTopic = so.off_topic || gh.off_topic;
+
+      if (bothOffTopic) {
+        showOffTopic(
+          (so.executive_verdict?.verdict_summary || gh.executive_verdict?.verdict_summary ||
+          'This query is outside the scope of developer communities.')
+        );
+        return;
+      }
+
+      document.getElementById('dashboard').classList.add('visible');
+
+      const soEv = so.executive_verdict || {};
+      const ghEv = gh.executive_verdict || {};
+
+      // ── Populate Unified Natural Language Summary on Top ──
+      const unifiedSummary = soEv.verdict_summary || ghEv.verdict_summary || data.summary || 'No summary available.';
+      const unifiedHeadline = soEv.headline || ghEv.headline || `Community Consensus for '${lastQuery}'`;
+      document.getElementById('unifiedHeadline').textContent = unifiedHeadline;
+      document.getElementById('unifiedSummaryText').textContent = unifiedSummary;
+
+      // ── Verdict cards ──
+      if (so.off_topic) {
+        document.getElementById('soHeadline').textContent = '⚠️ Off-topic for Stack Overflow';
+        document.getElementById('soSummary').textContent = soEv.verdict_summary || soEv.primary_recommendation || '';
+        document.getElementById('soConf').textContent = 'N/A';
+        document.getElementById('soConsensus').textContent = 'Off-topic Query';
+        document.getElementById('soRec').textContent = soEv.primary_recommendation || '—';
+        document.getElementById('soSource').textContent = so.source || '—';
+      } else {
+        document.getElementById('soHeadline').textContent = soEv.headline || 'No SO data';
+        document.getElementById('soSummary').textContent  = soEv.verdict_summary || '—';
+        document.getElementById('soConf').innerHTML = soEv.confidence_score
+          ? `${Math.round(soEv.confidence_score*100)}% <span style="font-size:11px;color:var(--green)">${soEv.confidence_rating||''}</span>` : '—';
+        document.getElementById('soConsensus').textContent = soEv.community_consensus_status || '—';
+        document.getElementById('soRec').textContent = soEv.primary_recommendation || '—';
+        document.getElementById('soSource').textContent = so.source || '—';
+      }
+
+      if (gh.off_topic) {
+        document.getElementById('ghHeadline').textContent = '⚠️ Off-topic for GitHub';
+        document.getElementById('ghSummary').textContent = ghEv.verdict_summary || ghEv.primary_recommendation || '';
+        document.getElementById('ghConf').textContent = 'N/A';
+        document.getElementById('ghConsensus').textContent = 'Off-topic Query';
+        document.getElementById('ghRec').textContent = ghEv.primary_recommendation || '—';
+        document.getElementById('ghIssues').textContent = '—';
+      } else {
+        document.getElementById('ghHeadline').textContent = ghEv.headline || 'No GH data';
+        document.getElementById('ghSummary').textContent  = ghEv.verdict_summary || '—';
+        document.getElementById('ghConf').innerHTML = ghEv.confidence_score
+          ? `${Math.round(ghEv.confidence_score*100)}% <span style="font-size:11px;color:var(--green)">${ghEv.confidence_rating||''}</span>` : '—';
+        document.getElementById('ghConsensus').textContent = ghEv.community_consensus_status || '—';
+        document.getElementById('ghRec').textContent = ghEv.primary_recommendation || '—';
+        document.getElementById('ghIssues').textContent = gh.total_issues_scraped ? `${gh.total_issues_scraped} issues` : '—';
+      }
+
+      // ── Comparison table ──
+      renderCompareTable(so, gh, soEv, ghEv);
+
+      // ── Decision flows ──
+      renderFlows('soFlows', so.decision_flowchart || []);
+      renderFlows('ghFlows', gh.decision_flowchart || []);
+
+      // ── Code blueprints ──
+      renderCode('soCode', so.code_blueprints || []);
+      renderCode('ghCode', gh.code_blueprints || []);
+
+      // ── Pitfalls ──
+      renderPitfalls('soPitfalls', so.pitfalls_and_antipatterns || []);
+      renderPitfalls('ghPitfalls', gh.pitfalls_and_antipatterns || []);
+
+      // ── Failure analysis ──
+      renderFailureAnalysis(data);
+    }
+
+    function renderCompareTable(so, gh, soEv, ghEv) {
+      const tbody = document.getElementById('compareBody');
+      tbody.innerHTML = '';
+
+      const rows = [
+        {
+          signal: 'Confidence Score',
+          soVal: soEv.confidence_score ? `${Math.round(soEv.confidence_score*100)}% (${soEv.confidence_rating||'?'})` : 'N/A',
+          ghVal: ghEv.confidence_score ? `${Math.round(ghEv.confidence_score*100)}% (${ghEv.confidence_rating||'?'})` : 'N/A',
+          agree: Math.abs((soEv.confidence_score||0) - (ghEv.confidence_score||0)) < 0.25,
+        },
+        {
+          signal: 'Consensus Status',
+          soVal: soEv.community_consensus_status || 'N/A',
+          ghVal: ghEv.community_consensus_status || 'N/A',
+          agree: (soEv.community_consensus_status||'') === (ghEv.community_consensus_status||''),
+        },
+        {
+          signal: 'Primary Recommendation',
+          soVal: soEv.primary_recommendation || 'N/A',
+          ghVal: ghEv.primary_recommendation || 'N/A',
+          agree: null, // Subjective — always show "Review"
+        },
+        {
+          signal: 'Decision Flowchart Entries',
+          soVal: `${(so.decision_flowchart||[]).length} entries`,
+          ghVal: `${(gh.decision_flowchart||[]).length} entries`,
+          agree: (so.decision_flowchart||[]).length > 0 && (gh.decision_flowchart||[]).length > 0,
+        },
+        {
+          signal: 'Code Blueprints',
+          soVal: `${(so.code_blueprints||[]).length} patterns`,
+          ghVal: `${(gh.code_blueprints||[]).length} patterns`,
+          agree: (so.code_blueprints||[]).length > 0 && (gh.code_blueprints||[]).length > 0,
+        },
+        {
+          signal: 'Pitfalls Identified',
+          soVal: `${(so.pitfalls_and_antipatterns||[]).length} pitfalls`,
+          ghVal: `${(gh.pitfalls_and_antipatterns||[]).length} pitfalls`,
+          agree: true,
+        },
+        {
+          signal: 'Top Contributor',
+          soVal: (so.credibility_radar||{}).top_contributor || 'N/A',
+          ghVal: `@${(gh.credibility_radar||{}).top_contributor || 'N/A'}`,
+          agree: null,
+        },
+      ];
+
+      let agreements = 0;
+      rows.forEach(row => {
+        const badge = row.agree === null
+          ? '<span style="color:var(--muted);font-size:11px;">Review</span>'
+          : row.agree
+            ? '<span class="agree-badge">Agree</span>'
+            : '<span class="split-badge">Split</span>';
+        if (row.agree === true) agreements++;
+        tbody.innerHTML += `
+          <tr>
+            <td style="color:var(--muted);font-weight:600;">${escapeHtml(row.signal)}</td>
+            <td style="color:var(--so);">${escapeHtml(String(row.soVal))}</td>
+            <td style="color:var(--gh);">${escapeHtml(String(row.ghVal))}</td>
+            <td>${badge}</td>
+          </tr>`;
+      });
+
+      const realComparisons = rows.filter(r => r.agree !== null).length;
+      const pct = Math.round(agreements / realComparisons * 100);
+      document.getElementById('overallAgreement').innerHTML =
+        `<span class="${pct >= 60 ? 'agree-badge' : 'split-badge'}">${pct}% Agreement</span>`;
+    }
+
+    function renderFlows(containerId, flows) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = '';
+      if (!flows.length) { el.innerHTML = emptyState('No flowchart data.'); return; }
+      flows.forEach(item => {
+        el.innerHTML += `
+          <div class="flow-card">
+            <div class="flow-condition">📌 ${escapeHtml(item.condition||'')}</div>
+            <div class="flow-approach">➡️ ${escapeHtml(item.recommended_approach||'')}</div>
+            <div class="flow-why">💡 ${escapeHtml(item.why||'')}</div>
+          </div>`;
+      });
+    }
+
+    function renderCode(containerId, blueprints) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = '';
+      if (!blueprints.length) { el.innerHTML = emptyState('No code blueprints.'); return; }
+      blueprints.forEach(item => {
+        el.innerHTML += `
+          <div class="code-blueprint">
+            <div class="code-header">
+              <span>⚡ ${escapeHtml(item.title||'')}</span>
+              <span style="font-size:11px;color:var(--muted);">${escapeHtml(item.performance_badge||'')}</span>
+            </div>
+            <div class="code-body">${escapeHtml(item.code||'')}</div>
+            <div class="code-exp">${escapeHtml(item.explanation||'')}</div>
+          </div>`;
+      });
+    }
+
+    function renderPitfalls(containerId, pitfalls) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = '';
+      if (!pitfalls.length) { el.innerHTML = emptyState('No pitfalls identified.', 'info'); return; }
+      pitfalls.forEach(item => {
+        el.innerHTML += `
+          <div class="pitfall-card">
+            <div class="pitfall-title">⚠️ ${escapeHtml(item.title||'')} (${escapeHtml(item.severity||'')})</div>
+            <div class="pitfall-desc">${escapeHtml(item.description||'')}</div>
+            <div class="pitfall-alt">✅ ${escapeHtml(item.alternative||'')}</div>
+          </div>`;
+      });
+    }
+
+    function renderFailureAnalysis(data) {
+      const grid = document.getElementById('failureGrid');
+      grid.innerHTML = '';
+      const items = [];
+      const errs = data.errors || [];
+
+      if (errs.length) {
+        errs.forEach(e => {
+          items.push({ severity: 'critical', title: '🔴 Pipeline Error', body: escapeHtml(e) });
+        });
+      }
+
+      const so = data.stackoverflow;
+      const gh = data.github;
+      items.push({ severity: so ? 'ok' : 'critical', title: so ? '✅ SO Data Received' : '🔴 SO Data Missing', body: so ? `Source: <code>${escapeHtml(so.source||'?')}</code>` : 'Stack Overflow leg returned no data.' });
+      items.push({ severity: gh ? 'ok' : 'critical', title: gh ? '✅ GitHub Data Received' : '🔴 GitHub Data Missing', body: gh ? `Source: <code>${escapeHtml(gh.source||'?')}</code> — Issues scraped: <code>${gh.total_issues_scraped||0}</code>` : 'GitHub leg returned no data.' });
+
+      const soConf = ((so||{}).executive_verdict||{}).confidence_score || 0;
+      const ghConf = ((gh||{}).executive_verdict||{}).confidence_score || 0;
+      const diff = Math.abs(soConf - ghConf);
+      items.push({
+        severity: diff > 0.3 ? 'warning' : 'ok',
+        title: diff > 0.3 ? '⚠️ Confidence Divergence' : '✅ Confidence Aligned',
+        body: `SO: <code>${Math.round(soConf*100)}%</code> | GH: <code>${Math.round(ghConf*100)}%</code> | Δ: <code>${Math.round(diff*100)}pp</code>`,
+      });
+
+      items.forEach(item => {
+        grid.innerHTML += `
+          <div class="failure-card severity-${item.severity}">
+            <div class="failure-card-title">${item.title}</div>
+            <div class="failure-card-body">${item.body}</div>
+          </div>`;
+      });
+
+      const hasIssues = items.some(i => i.severity === 'critical' || i.severity === 'warning');
+      const btn = document.getElementById('failureTabBtn');
+      btn.style.display = 'inline-block';
+      if (hasIssues) { btn.style.background = 'rgba(210,153,34,0.15)'; btn.style.borderColor = 'var(--yellow)'; btn.style.color = 'var(--yellow)'; }
+    }
+
+    function emptyState(msg, severity = 'warning') {
+      return `<div class="empty-state failure-card severity-${severity}"><div class="failure-card-title">ℹ️ No Data</div><div class="failure-card-body">${escapeHtml(msg)}</div></div>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('queryInput').value = 'CORS error Express Node.js';
+      executeSearch();
+    });
+  </script>
+</body>
+</html>
